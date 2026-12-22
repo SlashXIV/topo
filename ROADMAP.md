@@ -523,10 +523,7 @@ de l'auteur ; Gradle signe le release quand `topo.signing.*` est defini dans
 le Xiaomi a cote de l'ancienne `com.topo`.
 
 **Reste.**
-- **Export / import des donnees** (zip de la base et des photos) : AVANT de basculer sur la
-  version publiee. Changer d'identifiant ou de signature cree une autre application, et les
-  seances de l'ancienne n'y passent pas ; c'est aussi la seule sauvegarde d'une application
-  sans cloud.
+- ~~Export / import des donnees~~ : livre en S18.
 - Fiche Play Store (textes, captures, politique de confidentialite : aucune donnee collectee),
   compte developpeur ; release GitHub avec l'APK signe.
 
@@ -726,8 +723,7 @@ statistiques ne voyaient que le haut du niveau.
   les reglages Android, et l'ecran reprend au retour.
 - Un bouton au trait perdait son cadre en redevenant actif.
 
-**Reste.** Validation sur le Xiaomi. Refaire les captures du README, qui montrent l'ancienne barre
-du bas de la seance.
+**Reste.** Validation sur le Xiaomi.
 
 ---
 

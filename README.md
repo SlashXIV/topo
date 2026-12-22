@@ -14,7 +14,7 @@ hors ligne · sans compte ni cloud · tes photos restent dans ton téléphone</p
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="design/screenshots/seance-sombre.webp">
-    <img src="design/screenshots/seance.webp" width="200" alt="Écran d'une séance : le récapitulatif, les filtres avec leur compte, puis les blocs en fiches avec leur tampon de statut">
+    <img src="design/screenshots/seance.webp" width="200" alt="Écran d'une séance : le récapitulatif, les blocs comptés sans photo, les filtres avec leur compte, puis les blocs en fiches avec leur tampon de statut">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="design/screenshots/beta-sombre.webp">
@@ -22,7 +22,7 @@ hors ligne · sans compte ni cloud · tes photos restent dans ton téléphone</p
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="design/screenshots/progression-sombre.webp">
-    <img src="design/screenshots/progression.webp" width="200" alt="Écran Progression : les chiffres de la saison, puis les blocs réussis et tentés par couleur de circuit">
+    <img src="design/screenshots/progression.webp" width="200" alt="Écran Progression : les chiffres de la saison, puis les blocs réussis et le meilleur niveau de chaque mois">
   </picture>
 </p>
 
