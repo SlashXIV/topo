@@ -16,9 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -71,7 +71,7 @@ fun TopoButton(
                 },
             )
             .clickable(interaction, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
-            .alpha(if (enabled) 1f else DISABLED_ALPHA)
+            .dimmed(!enabled)
             .padding(horizontal = if (style == ButtonStyle.Text) 12.dp else 18.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
@@ -108,12 +108,20 @@ fun IconAction(
             .pressScale(interaction)
             .clip(RoundedCornerShape(50))
             .clickable(interaction, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
-            .alpha(if (enabled) 1f else DISABLED_ALPHA),
+            .dimmed(!enabled),
         contentAlignment = Alignment.Center,
     ) {
         TopoIcon(icon, contentDescription, tint = tint)
     }
 }
+
+/**
+ * Estompe un controle desactive. Un calque toujours present, et non `alpha()`, qui
+ * quitte la chaine a 1 : le contour du bouton n'etait alors pas redessine, et
+ * « Exporter » perdait son cadre en redevenant actif.
+ */
+private fun Modifier.dimmed(isDimmed: Boolean): Modifier =
+    graphicsLayer { alpha = if (isDimmed) DISABLED_ALPHA else 1f }
 
 private val Shape = RoundedCornerShape(3.dp)
 internal const val DISABLED_ALPHA = 0.38f
