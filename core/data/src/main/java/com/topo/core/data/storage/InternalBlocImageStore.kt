@@ -2,6 +2,7 @@ package com.topo.core.data.storage
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.media.ExifInterface
 import com.topo.core.common.di.IoDispatcher
 import com.topo.core.domain.repository.BlocImageStore
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -80,8 +81,26 @@ internal class InternalBlocImageStore @Inject constructor(
         check(options.outWidth > 0 && options.outHeight > 0) {
             "Image illisible ou corrompue : $relativePath"
         }
-        BlocImageStore.ImageDimensions(options.outWidth, options.outHeight)
+        // Dimensions de la photo REDRESSEE, telle qu'affichee : certains telephones
+        // ecrivent l'image couchee avec une rotation EXIF, que l'affichage et la
+        // detection appliquent, mais pas BitmapFactory.
+        if (file.isSideways()) {
+            BlocImageStore.ImageDimensions(options.outHeight, options.outWidth)
+        } else {
+            BlocImageStore.ImageDimensions(options.outWidth, options.outHeight)
+        }
     }
+
+    private fun File.isSideways(): Boolean =
+        when (ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+            ExifInterface.ORIENTATION_ROTATE_90,
+            ExifInterface.ORIENTATION_ROTATE_270,
+            ExifInterface.ORIENTATION_TRANSPOSE,
+            ExifInterface.ORIENTATION_TRANSVERSE,
+            -> true
+
+            else -> false
+        }
 
     private companion object {
         const val DIRECTORY = "blocs"

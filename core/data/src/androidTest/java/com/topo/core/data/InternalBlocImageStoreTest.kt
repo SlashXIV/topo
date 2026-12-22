@@ -2,9 +2,11 @@ package com.topo.core.data
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.media.ExifInterface
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.topo.core.data.storage.InternalBlocImageStore
+import com.topo.core.domain.repository.BlocImageStore
 import com.google.common.truth.Truth.assertThat
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -101,6 +103,18 @@ class InternalBlocImageStoreTest {
 
         assertThat(dimensions.width).isEqualTo(1920)
         assertThat(dimensions.height).isEqualTo(1080)
+    }
+
+    /** Photo ecrite couchee avec une rotation EXIF : elle s'affiche debout, donc se mesure debout. */
+    @Test
+    fun dimensions_follow_the_exif_rotation() = runTest {
+        val path = store.import { encodeJpeg(width = 640, height = 480).inputStream() }
+        ExifInterface(store.resolve(path).path).apply {
+            setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_ROTATE_90.toString())
+            saveAttributes()
+        }
+
+        assertThat(store.readDimensions(path)).isEqualTo(BlocImageStore.ImageDimensions(480, 640))
     }
 
     @Test
