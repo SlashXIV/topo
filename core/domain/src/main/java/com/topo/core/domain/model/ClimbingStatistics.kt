@@ -1,5 +1,7 @@
 package com.topo.core.domain.model
 
+import java.time.YearMonth
+
 /**
  * Une barre de repartition : un niveau, et le nombre de blocs a ce niveau.
  *
@@ -12,6 +14,14 @@ data class DifficultyBucket(
     val argb: Int?,
     val total: Int,
     val sent: Int,
+)
+
+/** Un mois de grimpe : combien de blocs reussis, et jusqu'a quel niveau. */
+data class MonthBucket(
+    val month: YearMonth,
+    val sent: Int,
+    val bestColor: CircuitColor?,
+    val bestGrade: String?,
 )
 
 /**
@@ -37,6 +47,8 @@ data class ClimbingStatistics(
     val bestColor: CircuitColor?,
     val gradeBuckets: List<DifficultyBucket>,
     val colorBuckets: List<DifficultyBucket>,
+    /** Du plus ancien au mois en cours, mois vides compris. Vide tant qu'il n'y a rien a comparer. */
+    val months: List<MonthBucket>,
 ) {
     val successRate: Float get() = if (blocCount == 0) 0f else sentCount.toFloat() / blocCount
 
@@ -57,6 +69,6 @@ data class ClimbingStatistics(
     val isEmpty: Boolean get() = blocCount == 0
 
     companion object {
-        val Empty = ClimbingStatistics(0, 0, 0, 0, 0, null, null, emptyList(), emptyList())
+        val Empty = ClimbingStatistics(0, 0, 0, 0, 0, null, null, emptyList(), emptyList(), emptyList())
     }
 }

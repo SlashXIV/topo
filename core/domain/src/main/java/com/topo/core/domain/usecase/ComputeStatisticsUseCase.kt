@@ -6,6 +6,10 @@ import com.topo.core.domain.model.CircuitColor
 import com.topo.core.domain.model.ClimbingStatistics
 import com.topo.core.domain.model.DifficultyBucket
 import com.topo.core.domain.model.GradeScale
+import com.topo.core.domain.model.MonthBucket
+import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
 import javax.inject.Inject
 
 /**
@@ -30,6 +34,8 @@ class ComputeStatisticsUseCase @Inject constructor() {
         blocs: List<Bloc>,
         circuit: List<CircuitColor>,
         scale: GradeScale,
+        zone: ZoneId = ZoneId.systemDefault(),
+        now: Instant = Instant.now(),
     ): ClimbingStatistics {
         if (blocs.isEmpty()) return ClimbingStatistics.Empty
 
@@ -44,11 +50,41 @@ class ComputeStatisticsUseCase @Inject constructor() {
             countedSends = sent.count { it.attempts > 0 },
             // Le meilleur niveau se lit sur les blocs REUSSIS : avoir essaye un
             // 8A ne fait pas de soi un grimpeur de 8A.
-            bestGrade = sent.mapNotNull { it.gradeIn(scale) }.maxByOrNull { scale.rankOf(it) ?: -1 },
-            bestColor = sent.mapNotNull { colorsById[it.colorId] }.maxByOrNull(CircuitColor::rank),
+            bestGrade = sent.bestGrade(scale),
+            bestColor = sent.bestColor(colorsById),
             gradeBuckets = gradeBuckets(blocs, scale),
             colorBuckets = colorBuckets(blocs, circuit),
+            months = months(sent, colorsById, scale, zone, YearMonth.from(now.atZone(zone))),
         )
+    }
+
+    private fun List<Bloc>.bestGrade(scale: GradeScale): String? =
+        mapNotNull { it.gradeIn(scale) }.maxByOrNull { scale.rankOf(it) ?: -1 }
+
+    private fun List<Bloc>.bestColor(colorsById: Map<String, CircuitColor>): CircuitColor? =
+        mapNotNull { colorsById[it.colorId] }.maxByOrNull(CircuitColor::rank)
+
+    /**
+     * Les derniers mois, a la date de la REUSSITE et dans le fuseau du telephone. Un
+     * mois sans grimper garde sa colonne : le masquer rapprocherait deux mois
+     * eloignes. Un seul mois ne montre aucune evolution : rien n'est rendu.
+     */
+    private fun months(
+        sent: List<Bloc>,
+        colorsById: Map<String, CircuitColor>,
+        scale: GradeScale,
+        zone: ZoneId,
+        current: YearMonth,
+    ): List<MonthBucket> {
+        val byMonth = sent.filter { it.sentAt != null }
+            .groupBy { YearMonth.from(Instant.ofEpochMilli(it.sentAt!!).atZone(zone)) }
+        val first = byMonth.keys.minOrNull() ?: return emptyList()
+        val shown = (SHOWN_MONTHS - 1L downTo 0L).map(current::minusMonths).filter { it >= first }
+        if (shown.size < 2 || shown.none(byMonth::containsKey)) return emptyList()
+        return shown.map { month ->
+            val blocs = byMonth[month].orEmpty()
+            MonthBucket(month, blocs.size, blocs.bestColor(colorsById), blocs.bestGrade(scale))
+        }
     }
 
     /**
@@ -102,5 +138,10 @@ class ComputeStatisticsUseCase @Inject constructor() {
             total = uncolored.size,
             sent = uncolored.count { it.status.isSent },
         )
+    }
+
+    private companion object {
+        /** Six colonnes : ce qui reste lisible, meilleur niveau compris, sur un ecran de 320 dp. */
+        const val SHOWN_MONTHS = 6
     }
 }

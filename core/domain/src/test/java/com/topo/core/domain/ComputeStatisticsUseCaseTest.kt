@@ -6,6 +6,8 @@ import com.topo.core.domain.model.CircuitColor
 import com.topo.core.domain.model.GradeScale
 import com.topo.core.domain.usecase.ComputeStatisticsUseCase
 import com.google.common.truth.Truth.assertThat
+import java.time.Instant
+import java.time.ZoneId
 import org.junit.Test
 
 class ComputeStatisticsUseCaseTest {
@@ -14,7 +16,8 @@ class ComputeStatisticsUseCaseTest {
         blocs: List<Bloc>,
         circuit: List<CircuitColor>,
         scale: GradeScale = GradeScale.FRENCH,
-    ) = ComputeStatisticsUseCase()(blocs, circuit, scale)
+        now: String = "2027-01-15T12:00:00Z",
+    ) = ComputeStatisticsUseCase()(blocs, circuit, scale, ZoneId.of("Europe/Paris"), Instant.parse(now))
 
     private val circuit = listOf(
         CircuitColor("jaune", "Jaune", 0xFFF2C14E.toInt(), 0),
@@ -194,6 +197,45 @@ class ComputeStatisticsUseCaseTest {
 
         assertThat(stats.attemptsPerSend).isWithin(0.01f).of(4f)
     }
+
+    @Test
+    fun `months run across the new year and keep the empty ones`() {
+        val stats = compute(
+            listOf(
+                sentOn("2026-11-10T18:00:00Z", colorId = "vert"),
+                sentOn("2026-11-20T18:00:00Z", colorId = "bleu"),
+                sentOn("2027-01-05T18:00:00Z", colorId = "jaune"),
+            ),
+            circuit,
+        )
+
+        assertThat(stats.months.map { Triple(it.month.toString(), it.sent, it.bestColor?.name) }).containsExactly(
+            Triple("2026-11", 2, "Bleu"),
+            Triple("2026-12", 0, null),
+            Triple("2027-01", 1, "Jaune"),
+        ).inOrder()
+    }
+
+    /** 23 h 30 UTC le 30 novembre, c'est deja decembre a Paris. */
+    @Test
+    fun `a send belongs to the month of the phone's time zone`() {
+        val stats = compute(listOf(sentOn("2026-11-30T23:30:00Z")), circuit)
+
+        assertThat(stats.months.map { it.month.toString() to it.sent })
+            .containsExactly("2026-12" to 1, "2027-01" to 0).inOrder()
+    }
+
+    @Test
+    fun `only the last six months are shown, and a single month is no trend`() {
+        val old = compute(listOf(sentOn("2026-01-10T12:00:00Z"), sentOn("2026-10-10T12:00:00Z")), circuit)
+        assertThat(old.months.map { it.month.toString() }.first()).isEqualTo("2026-08")
+        assertThat(old.months).hasSize(6)
+
+        assertThat(compute(listOf(sentOn("2027-01-02T12:00:00Z")), circuit).months).isEmpty()
+    }
+
+    private fun sentOn(instant: String, colorId: String? = null) =
+        bloc(status = BlocStatus.FLASHED, colorId = colorId).copy(sentAt = Instant.parse(instant).toEpochMilli())
 
     private fun bloc(
         grade: String? = null,

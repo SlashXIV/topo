@@ -15,6 +15,18 @@
     <string name="stats_metric_best_grade">Meilleure cotation</string>
     <string name="stats_metric_best_color">Meilleure couleur</string>
 
+    <string name="stats_by_month_title">Par mois</string>
+    <string name="stats_by_month_hint">Blocs réussis, et le niveau le plus dur du mois</string>
+    <!-- Lecture d'une colonne par TalkBack : mois, réussis, puis meilleur niveau. -->
+    <plurals name="stats_month_description">
+        <item quantity="one">%1$s : %2$d bloc réussi</item>
+        <item quantity="other">%1$s : %2$d blocs réussis</item>
+    </plurals>
+    <plurals name="stats_month_description_best">
+        <item quantity="one">%1$s : %2$d bloc réussi, meilleur niveau %3$s</item>
+        <item quantity="other">%1$s : %2$d blocs réussis, meilleur niveau %3$s</item>
+    </plurals>
+
     <string name="stats_by_color_title">Par couleur de circuit</string>
     <string name="stats_by_color_hint">Du plus facile au plus dur</string>
     <string name="stats_uncolored">Sans couleur</string>

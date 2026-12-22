@@ -39,6 +39,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.topo.core.domain.model.AppSettings
 import com.topo.core.domain.model.ClimbingStatistics
 import com.topo.core.domain.model.DifficultyBucket
+import com.topo.core.domain.model.DifficultyDisplay
+import com.topo.core.domain.model.MonthBucket
 import com.topo.core.ui.component.ColorDot
 import com.topo.core.ui.component.EmptyState
 import com.topo.core.ui.component.Eyebrow
@@ -53,6 +55,9 @@ import com.topo.core.ui.motion.LocalMotionLevel
 import com.topo.core.ui.motion.Motion
 import com.topo.core.ui.text.labelRes
 import com.topo.core.ui.theme.TopoTheme
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -153,6 +158,13 @@ private fun StatsContent(stats: ClimbingStatistics, settings: AppSettings, heade
                     }
                 }
             }
+        }
+
+        if (stats.months.isNotEmpty()) {
+            item {
+                SectionTitle(stringResource(R.string.stats_by_month_title), stringResource(R.string.stats_by_month_hint))
+            }
+            item { MonthChart(stats.months, settings.difficultyDisplay) }
         }
 
         if (stats.colorBuckets.isNotEmpty()) {
@@ -324,6 +336,85 @@ private fun BucketRow(
         )
     }
 }
+
+/**
+ * Blocs reussis par mois, en colonnes : une evolution se lit de gauche a droite, la ou
+ * les barres couchees comparent des niveaux. Le compte et le meilleur niveau du mois
+ * sont ecrits : ni la hauteur ni la couleur ne sont seules a les dire.
+ */
+@Composable
+private fun MonthChart(months: List<MonthBucket>, display: DifficultyDisplay) {
+    val colors = TopoTheme.colors
+    val max = months.maxOf(MonthBucket::sent)
+    Column {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            months.forEachIndexed { i, bucket ->
+                val growth = rememberGrowth(i)
+                val spoken = bucket.describe(display)
+                Column(
+                    Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    TopoText("${bucket.sent}", style = TopoTheme.type.cote, color = colors.ink2)
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(MonthBarHeight * (bucket.sent.toFloat() / max) * growth)
+                            .background(colors.ink),
+                    )
+                }
+            }
+        }
+        Rule()
+        // Sous le filet, deja lu avec la colonne.
+        Row(
+            Modifier.fillMaxWidth().padding(top = 6.dp).clearAndSetSemantics { },
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            months.forEach { bucket ->
+                Column(
+                    Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    FitText(
+                        bucket.month.month.getDisplayName(TextStyle.SHORT, Locale.FRENCH),
+                        style = TopoTheme.type.cote,
+                        color = colors.ink2,
+                    )
+                    bucket.bestLevel(display)?.let { FitText(it, style = TopoTheme.type.label) }
+                    bucket.bestColor?.takeIf { it.name == bucket.bestLevel(display) }?.let { ColorDot(Color(it.argb)) }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Meilleur niveau du mois dans le systeme mis en avant, a defaut dans l'autre : la
+ * salle passe des couleurs aux chiffres, et les mois d'avant n'ont que des couleurs.
+ */
+private fun MonthBucket.bestLevel(display: DifficultyDisplay): String? = when (display) {
+    DifficultyDisplay.COLOR -> bestColor?.name ?: bestGrade
+    DifficultyDisplay.GRADE -> bestGrade ?: bestColor?.name
+}
+
+@Composable
+private fun MonthBucket.describe(display: DifficultyDisplay): String {
+    val name = month.format(MonthName)
+    return when (val best = bestLevel(display)) {
+        null -> pluralStringResource(R.plurals.stats_month_description, sent, name, sent)
+        else -> pluralStringResource(R.plurals.stats_month_description_best, sent, name, sent, best)
+    }
+}
+
+private val MonthName = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH)
+private val MonthBarHeight = 96.dp
 
 /** Les barres poussent l'une apres l'autre, avec un leger rebond. Expressif seulement. */
 @Composable
