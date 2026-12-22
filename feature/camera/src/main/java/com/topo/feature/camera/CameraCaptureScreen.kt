@@ -1,7 +1,11 @@
 package com.topo.feature.camera
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.annotation.SuppressLint
@@ -47,6 +51,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -55,9 +60,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -78,16 +85,27 @@ fun CameraCaptureScreen(
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    var hasPermission by remember {
-        mutableStateOf(
-            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                PackageManager.PERMISSION_GRANTED,
-        )
-    }
+    val activity = LocalActivity.current
+    fun isGranted() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+        PackageManager.PERMISSION_GRANTED
+
+    var hasPermission by remember { mutableStateOf(isGranted()) }
+    // Apres deux refus, Android n'affiche plus sa demande et repond non aussitot : seuls
+    // les reglages du systeme peuvent encore accorder la camera.
+    var isBlocked by rememberSaveable { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
-    ) { granted -> hasPermission = granted }
+    ) { granted ->
+        hasPermission = granted
+        isBlocked = !granted && activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) == false
+    }
+
+    // Au retour des reglages, l'autorisation a pu etre accordee.
+    LifecycleResumeEffect(Unit) {
+        hasPermission = isGranted()
+        onPauseOrDispose { }
+    }
 
     LaunchedEffect(Unit) {
         if (!hasPermission) permissionLauncher.launch(Manifest.permission.CAMERA)
@@ -153,11 +171,25 @@ fun CameraCaptureScreen(
                         onClick = { viewModel.captureBloc(sessionId) },
                     )
                 } else {
-                    // Refusee une fois, l'autorisation se redemande d'ici plutot que
-                    // de laisser un bouton mort.
+                    // Refusee une fois, l'autorisation se redemande d'ici ; bloquee, le
+                    // bouton mene la ou elle se donne plutot que de rester mort.
+                    TopoText(
+                        stringResource(if (isBlocked) R.string.camera_permission_blocked else R.string.camera_permission_hint),
+                        style = TopoTheme.type.body,
+                        color = colors.ink2,
+                        textAlign = TextAlign.Center,
+                    )
                     TopoButton(
-                        text = stringResource(R.string.camera_permission_required),
-                        onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+                        text = stringResource(if (isBlocked) R.string.camera_permission_settings else R.string.camera_permission_allow),
+                        onClick = {
+                            if (isBlocked) {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                                )
+                            } else {
+                                permissionLauncher.launch(Manifest.permission.CAMERA)
+                            }
+                        },
                         icon = TopoIcons.Camera,
                     )
                 }

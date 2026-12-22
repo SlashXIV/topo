@@ -5,7 +5,10 @@
 -->
 <resources>
     <string name="camera_capture_action">Photographier le bloc</string>
-    <string name="camera_permission_required">Autorisation requise</string>
+    <string name="camera_permission_hint">Topo a besoin de la caméra pour photographier un bloc.</string>
+    <string name="camera_permission_allow">Autoriser la caméra</string>
+    <string name="camera_permission_blocked">La caméra est refusée à Topo. Autorise-la dans les réglages Android, rubrique Autorisations.</string>
+    <string name="camera_permission_settings">Ouvrir les réglages</string>
     <string name="camera_capture_error">Capture impossible</string>
     <string name="camera_capture_error_detail">Capture impossible : %s</string>
     <!-- Facteur de zoom de la camera, par exemple « 2,0× ». -->
