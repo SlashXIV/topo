@@ -34,6 +34,7 @@ import com.topo.core.ui.component.TopoButton
 import com.topo.core.ui.component.TopoIcons
 import com.topo.core.ui.component.TopoSnackbarHost
 import com.topo.core.ui.component.TopoSnackbarState
+import com.topo.core.ui.component.TopoText
 import com.topo.core.ui.motion.rememberHaptics
 import com.topo.core.ui.theme.TopoTheme
 import androidx.compose.foundation.layout.Column
@@ -161,6 +162,14 @@ fun SessionDetailScreen(
                     )
                 },
             )
+            uiState.session?.notes?.let { notes ->
+                TopoText(
+                    notes,
+                    style = TopoTheme.type.bodySmall,
+                    color = TopoTheme.colors.ink2,
+                    modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp),
+                )
+            }
             if (uiState.totalBlocs > 0) {
                 SessionRecap(uiState.totalBlocs, uiState.sentCount, uiState.flashCount)
             }
