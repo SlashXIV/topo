@@ -25,8 +25,6 @@ interface SessionRepository {
     /** @return l'identifiant de la seance creee. */
     suspend fun createSession(locationName: String, date: Long, notes: String? = null): String
 
-    suspend fun updateSession(session: Session)
-
     /**
      * Supprime la seance ET, par cascade SQLite, ses blocs, prises et mouvements.
      * Les fichiers image correspondants sont supprimes du stockage interne : la

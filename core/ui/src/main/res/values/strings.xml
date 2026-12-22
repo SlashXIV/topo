@@ -6,7 +6,6 @@
 -->
 <resources>
     <string name="action_cancel">Annuler</string>
-    <string name="action_retry">Réessayer</string>
 
     <plurals name="attempt_count">
         <item quantity="one">%d essai</item>

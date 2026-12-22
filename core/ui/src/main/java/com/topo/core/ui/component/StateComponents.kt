@@ -18,15 +18,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.topo.core.ui.R
 import com.topo.core.ui.motion.riseIn
 import com.topo.core.ui.theme.TopoTheme
 
 /**
- * Les trois etats qu'un ecran pilote par un Flow doit savoir afficher.
+ * Les etats qu'un ecran pilote par un Flow doit savoir afficher.
  *
  * Ils vivent dans `:core:ui` parce que tous les ecrans les repetent sinon, et
  * qu'un etat vide bacle est le defaut le plus visible d'une application par
@@ -114,32 +112,5 @@ private fun BlankTopo(modifier: Modifier) {
 fun LoadingState(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         TopoProgress()
-    }
-}
-
-@Composable
-fun ErrorState(
-    message: String,
-    modifier: Modifier = Modifier,
-    onRetry: (() -> Unit)? = null,
-) {
-    Box(
-        modifier = modifier.fillMaxSize().padding(32.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            TopoText(
-                text = message,
-                style = TopoTheme.type.body,
-                color = TopoTheme.colors.error,
-                textAlign = TextAlign.Center,
-            )
-            if (onRetry != null) {
-                TopoButton(stringResource(R.string.action_retry), onClick = onRetry, style = ButtonStyle.Line)
-            }
-        }
     }
 }

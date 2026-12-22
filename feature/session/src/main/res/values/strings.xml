@@ -11,7 +11,6 @@
     <string name="session_new">Nouvelle séance</string>
     <string name="session_list_empty_title">Aucune séance</string>
     <string name="session_list_empty_message">Crée une séance pour commencer à enregistrer tes blocs.</string>
-    <string name="session_list_empty_action">Créer une séance</string>
     <string name="session_card_delete">Supprimer la séance</string>
     <string name="session_card_no_bloc">Aucun bloc</string>
     <!-- Ligne au-dessus du titre de la liste. -->

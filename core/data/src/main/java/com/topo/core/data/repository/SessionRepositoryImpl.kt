@@ -40,10 +40,6 @@ internal class SessionRepositoryImpl @Inject constructor(
         return session.id
     }
 
-    override suspend fun updateSession(session: Session) {
-        sessionDao.upsert(session.toEntity())
-    }
-
     override suspend fun deleteSession(sessionId: String) {
         // Les chemins sont releves AVANT la suppression : une fois la cascade
         // SQLite passee, les lignes de blocs n'existent plus et les fichiers image

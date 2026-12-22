@@ -30,7 +30,6 @@ class SaveCapturedBlocUseCase @Inject constructor(
     suspend operator fun invoke(
         sessionId: String,
         capturedFile: File,
-        grade: String? = null,
     ): Result<String> {
         val relativePath = imageStore.relativePathOf(capturedFile)
         return runCatching {
@@ -40,7 +39,6 @@ class SaveCapturedBlocUseCase @Inject constructor(
                 imagePath = relativePath,
                 imageWidth = dimensions.width,
                 imageHeight = dimensions.height,
-                grade = grade,
             )
         }.onFailure {
             // Rattrapage : pas de photo orpheline si la base a refuse la ligne.

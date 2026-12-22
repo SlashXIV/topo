@@ -37,9 +37,6 @@ interface HoldDao {
     @Update
     suspend fun updateAll(holds: List<HoldEntity>)
 
-    @Update
-    suspend fun update(hold: HoldEntity)
-
     @Query("DELETE FROM holds WHERE id = :holdId")
     suspend fun deleteById(holdId: String)
 

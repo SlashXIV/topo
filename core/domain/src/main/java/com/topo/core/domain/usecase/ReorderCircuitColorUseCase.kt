@@ -41,9 +41,6 @@ class ReorderCircuitColorUseCase @Inject constructor() {
         return moved.renumbered()
     }
 
-    /** Renumerote une liste a partir de 0, dans son ordre courant. */
-    fun renumber(colors: List<CircuitColor>): List<CircuitColor> = colors.renumbered()
-
     private fun List<CircuitColor>.renumbered(): List<CircuitColor> =
         mapIndexed { index, color -> color.copy(rank = index) }
 }

@@ -43,7 +43,6 @@ internal class BlocRepositoryImpl @Inject constructor(
         imagePath: String,
         imageWidth: Int,
         imageHeight: Int,
-        grade: String?,
     ): String {
         val bloc = Bloc(
             id = UUID.randomUUID().toString(),
@@ -51,7 +50,7 @@ internal class BlocRepositoryImpl @Inject constructor(
             imagePath = imagePath,
             imageWidth = imageWidth,
             imageHeight = imageHeight,
-            grade = grade,
+            grade = null,
             gradeScale = null,
             colorId = null,
             status = BlocStatus.PROJECT,

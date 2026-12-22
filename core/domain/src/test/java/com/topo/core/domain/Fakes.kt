@@ -63,7 +63,6 @@ internal class FakeBlocRepository(
         imagePath: String,
         imageWidth: Int,
         imageHeight: Int,
-        grade: String?,
     ): String {
         if (failOnCreate) error("Contrainte de cle etrangere violee")
         created += imagePath

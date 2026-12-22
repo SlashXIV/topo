@@ -39,7 +39,6 @@ class ImportBlocUseCase @Inject constructor(
     suspend operator fun invoke(
         sessionId: String,
         openStream: () -> InputStream,
-        grade: String? = null,
     ): Outcome {
         val relativePath = runCatching { imageStore.import(openStream) }
             .getOrElse { return Outcome.SourceUnreadable(it) }
@@ -56,7 +55,6 @@ class ImportBlocUseCase @Inject constructor(
                 imagePath = relativePath,
                 imageWidth = dimensions.width,
                 imageHeight = dimensions.height,
-                grade = grade,
             )
         }.fold(
             onSuccess = { Outcome.Imported(it) },

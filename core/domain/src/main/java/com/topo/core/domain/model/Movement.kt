@@ -26,9 +26,6 @@ data class Movement(
             "Un mouvement ne peut pas partir et arriver sur la meme prise"
         }
     }
-
-    /** true si le mouvement demarre au sol plutot que sur une prise. */
-    val isStartingMove: Boolean get() = sourceHoldId == null
 }
 
 /**

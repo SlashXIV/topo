@@ -38,7 +38,7 @@ class BuildMovementSequenceUseCaseTest {
         // Un depart de bloc : la main ou le pied vient du sol. Inventer une prise
         // fictive pour satisfaire une source non nulle polluerait le modele.
         assertThat(movements).hasSize(1)
-        assertThat(movements.single().isStartingMove).isTrue()
+        assertThat(movements.single().sourceHoldId).isNull()
         assertThat(movements.single().targetHoldId).isEqualTo("a")
     }
 

@@ -140,8 +140,6 @@ class SessionListScreenTest {
             return sessions.value.last().id
         }
 
-        override suspend fun updateSession(session: Session) = Unit
-
         override suspend fun deleteSession(sessionId: String) {
             sessions.value = sessions.value.filterNot { it.id == sessionId }
         }

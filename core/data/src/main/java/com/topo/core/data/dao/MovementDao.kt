@@ -5,22 +5,15 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import com.topo.core.data.database.entity.MovementEntity
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MovementDao {
-
-    @Query("SELECT * FROM movements WHERE bloc_id = :blocId ORDER BY sequence_order ASC")
-    fun observeMovements(blocId: String): Flow<List<MovementEntity>>
 
     @Query("SELECT * FROM movements WHERE bloc_id = :blocId ORDER BY sequence_order ASC")
     suspend fun getMovements(blocId: String): List<MovementEntity>
 
     @Insert
     suspend fun insertAll(movements: List<MovementEntity>)
-
-    @Query("DELETE FROM movements WHERE id = :movementId")
-    suspend fun deleteById(movementId: String)
 
     @Query("DELETE FROM movements WHERE bloc_id = :blocId")
     suspend fun deleteAllForBloc(blocId: String)

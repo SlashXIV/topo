@@ -48,7 +48,6 @@ interface BlocRepository {
         imagePath: String,
         imageWidth: Int,
         imageHeight: Int,
-        grade: String? = null,
     ): String
 
     /**

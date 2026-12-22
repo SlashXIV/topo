@@ -40,8 +40,6 @@ interface BetaRepository {
      */
     suspend fun addHolds(blocId: String, holds: List<DetectedHold>): List<Hold>
 
-    suspend fun updateHold(hold: Hold)
-
     /** Met a jour plusieurs prises en UNE transaction, comme [addHolds]. */
     suspend fun updateHolds(holds: List<Hold>)
 
@@ -71,6 +69,4 @@ interface BetaRepository {
      * partiels, source classique d'incoherence.
      */
     suspend fun replaceMovements(blocId: String, movements: List<Movement>): List<Movement>
-
-    suspend fun deleteMovement(movementId: String)
 }

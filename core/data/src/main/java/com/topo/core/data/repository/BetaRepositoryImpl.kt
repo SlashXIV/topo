@@ -44,10 +44,6 @@ internal class BetaRepositoryImpl @Inject constructor(
         holdDao.updateAll(holds.map(Hold::toEntity))
     }
 
-    override suspend fun updateHold(hold: Hold) {
-        holdDao.update(hold.toEntity())
-    }
-
     override suspend fun deleteHolds(holdIds: List<String>) {
         if (holdIds.isEmpty()) return
         holdDao.deleteByIds(holdIds)
@@ -73,10 +69,6 @@ internal class BetaRepositoryImpl @Inject constructor(
         }
         movementDao.replaceForBloc(blocId, renumbered.map(Movement::toEntity))
         return renumbered
-    }
-
-    override suspend fun deleteMovement(movementId: String) {
-        movementDao.deleteById(movementId)
     }
 
     // Tous les champs nommes, y compris ceux qui ont une valeur par defaut dans
