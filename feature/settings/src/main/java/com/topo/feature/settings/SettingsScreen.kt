@@ -168,6 +168,15 @@ fun SettingsScreen(
 
             item {
                 Section(
+                    title = stringResource(R.string.settings_backup_title),
+                    hint = stringResource(R.string.settings_backup_hint),
+                ) {
+                    BackupControls()
+                }
+            }
+
+            item {
+                Section(
                     title = stringResource(R.string.settings_circuit_title),
                     // L'ordre porte un sens metier : il ne doit pas se deviner.
                     hint = stringResource(R.string.settings_circuit_hint),
