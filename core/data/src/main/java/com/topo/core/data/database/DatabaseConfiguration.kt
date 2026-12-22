@@ -50,6 +50,11 @@ internal fun RoomDatabase.Builder<TopoDatabase>.applyTopoConfiguration():
     .setQueryExecutor(Executors.newFixedThreadPool(QUERY_THREADS))
 
     .addCallback(object : RoomDatabase.Callback() {
+        override fun onCreate(db: SupportSQLiteDatabase) {
+            super.onCreate(db)
+            seedDefaults(db)
+        }
+
         override fun onOpen(db: SupportSQLiteDatabase) {
             super.onOpen(db)
             // Ceinture et bretelles : Room active deja les cles etrangeres, mais

@@ -22,8 +22,8 @@ internal class CircuitColorRepositoryImpl @Inject constructor(
     override suspend fun getColors(): List<CircuitColor> =
         circuitColorDao.getColors().map { it.toDomain() }
 
-    override suspend fun replaceColors(colors: List<CircuitColor>) {
-        circuitColorDao.replaceAll(colors.map(CircuitColor::toEntity))
+    override suspend fun reorderColors(colors: List<CircuitColor>) {
+        circuitColorDao.reorder(colors.map(CircuitColor::id))
     }
 
     override suspend fun addColor(name: String, argb: Int): CircuitColor {
@@ -41,12 +41,6 @@ internal class CircuitColorRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteColor(colorId: String) {
-        circuitColorDao.deleteById(colorId)
-        // Renumerotation apres coup : la suppression laisse un trou dans les
-        // rangs, et un rang non contigu ferait mentir la position affichee sur
-        // la difficulte reelle.
-        val remaining = circuitColorDao.getColors()
-            .mapIndexed { index, entity -> entity.copy(rank = index) }
-        circuitColorDao.replaceAll(remaining)
+        circuitColorDao.deleteAndRenumber(colorId)
     }
 }

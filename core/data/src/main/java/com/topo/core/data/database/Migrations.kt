@@ -160,18 +160,27 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_blocs_color_id` ON `blocs` (`color_id`)")
 
-        // 0 = DifficultyDisplay.COLOR, 0 = GradeScale.FRENCH.
-        db.execSQL(
-            "INSERT OR IGNORE INTO `settings` (id, difficulty_display, grade_scale) " +
-                "VALUES (0, 0, 0)",
-        )
+        seedDefaults(db)
+    }
+}
 
-        DEFAULT_CIRCUIT.forEachIndexed { rank, (name, argb) ->
-            db.execSQL(
-                "INSERT OR IGNORE INTO `circuit_colors` (id, name, argb, rank) VALUES (?, ?, ?, ?)",
-                arrayOf<Any>(name.lowercase(), name, argb, rank),
-            )
-        }
+/**
+ * Circuit par defaut et ligne de reglages. Partage par la migration v2 -> v3 et par
+ * la creation d'une base neuve, qui ne passe par aucune migration : l'installation
+ * neuve s'ouvrait sinon sur un circuit vide.
+ */
+internal fun seedDefaults(db: SupportSQLiteDatabase) {
+    // 0 = DifficultyDisplay.COLOR, 0 = GradeScale.FRENCH.
+    db.execSQL(
+        "INSERT OR IGNORE INTO `settings` (id, difficulty_display, grade_scale) " +
+            "VALUES (0, 0, 0)",
+    )
+
+    DEFAULT_CIRCUIT.forEachIndexed { rank, (name, argb) ->
+        db.execSQL(
+            "INSERT OR IGNORE INTO `circuit_colors` (id, name, argb, rank) VALUES (?, ?, ?, ?)",
+            arrayOf<Any>(name.lowercase(), name, argb, rank),
+        )
     }
 }
 

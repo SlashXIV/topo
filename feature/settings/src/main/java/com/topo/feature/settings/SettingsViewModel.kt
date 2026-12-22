@@ -78,7 +78,7 @@ class SettingsViewModel @Inject constructor(
         val reordered = reorderColor(current, colorId, delta)
         if (reordered == current) return
 
-        viewModelScope.launch { circuitColorRepository.replaceColors(reordered) }
+        viewModelScope.launch { circuitColorRepository.reorderColors(reordered) }
     }
 
     fun deleteColor(colorId: String) {

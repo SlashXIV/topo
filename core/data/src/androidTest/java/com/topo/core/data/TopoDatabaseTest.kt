@@ -3,6 +3,7 @@ package com.topo.core.data
 import com.topo.core.data.mapper.toDomain
 import com.topo.core.data.repository.BetaRepositoryImpl
 import com.topo.core.data.repository.BlocRepositoryImpl
+import com.topo.core.data.repository.CircuitColorRepositoryImpl
 import com.topo.core.domain.model.BoundingBox
 import com.topo.core.domain.model.DetectedHold
 import com.topo.core.domain.model.HoldColor
@@ -165,6 +166,56 @@ class TopoDatabaseTest {
         assertThat(remaining).hasSize(1)
         assertThat(remaining.single().sourceHoldId).isNull()
         assertThat(remaining.single().targetHoldId).isEqualTo(target.id)
+    }
+
+    // --- Circuit de couleurs -----------------------------------------------
+
+    /**
+     * Regression : le circuit etait reecrit par un DELETE puis un INSERT. La cle
+     * etrangere en ON DELETE SET NULL se declenchait au passage, et TOUS les blocs
+     * perdaient leur couleur des qu'on en deplacait une dans les reglages.
+     */
+    @Test
+    fun reordering_the_circuit_keeps_the_colour_of_every_bloc() = runTest {
+        val session = session()
+        database.sessionDao().upsert(session)
+        val repository = CircuitColorRepositoryImpl(database.circuitColorDao())
+        val circuit = repository.getColors()
+        val blocs = circuit.map { bloc(sessionId = session.id).copy(colorId = it.id) }
+        blocs.forEach { database.blocDao().insert(it) }
+
+        repository.reorderColors(circuit.reversed().mapIndexed { rank, color -> color.copy(rank = rank) })
+
+        assertThat(repository.getColors().map { it.id }).isEqualTo(circuit.map { it.id }.reversed())
+        assertThat(repository.getColors().map { it.rank }).isEqualTo(circuit.indices.toList())
+        blocs.forEach { assertThat(database.blocDao().getBloc(it.id)!!.colorId).isEqualTo(it.colorId) }
+    }
+
+    @Test
+    fun deleting_a_colour_only_clears_the_blocs_that_wore_it() = runTest {
+        val session = session()
+        database.sessionDao().upsert(session)
+        val repository = CircuitColorRepositoryImpl(database.circuitColorDao())
+        val (removed, kept) = repository.getColors()
+        val removedBloc = bloc(sessionId = session.id).copy(colorId = removed.id)
+        val keptBloc = bloc(sessionId = session.id).copy(colorId = kept.id)
+        database.blocDao().insert(removedBloc)
+        database.blocDao().insert(keptBloc)
+
+        repository.deleteColor(removed.id)
+
+        assertThat(database.blocDao().getBloc(removedBloc.id)!!.colorId).isNull()
+        assertThat(database.blocDao().getBloc(keptBloc.id)!!.colorId).isEqualTo(kept.id)
+        // Rangs contigus depuis 0 : la position affichee EST la difficulte.
+        val ranks = repository.getColors().map { it.rank }
+        assertThat(ranks).isEqualTo(ranks.indices.toList())
+    }
+
+    /** Seule la migration v2 -> v3 l'amorcait : une installation neuve n'avait aucune couleur. */
+    @Test
+    fun a_fresh_database_starts_with_a_circuit_and_its_settings() = runTest {
+        assertThat(database.circuitColorDao().getColors().map { it.rank }).isEqualTo(listOf(0, 1, 2, 3, 4))
+        assertThat(database.settingsDao().getSettings()).isNotNull()
     }
 
     // --- Contraintes d'integrite -------------------------------------------

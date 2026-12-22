@@ -18,13 +18,10 @@ interface CircuitColorRepository {
     suspend fun getColors(): List<CircuitColor>
 
     /**
-     * Reecrit la liste entiere, en UNE transaction.
-     *
-     * Un index UNIQUE porte sur le rang : mettre a jour les rangs un par un
-     * violerait la contrainte en cours de route. Meme patron que
-     * `replaceMovements`, pour la meme raison.
+     * Range le circuit dans l'ordre de [colors], en UNE transaction. Les blocs
+     * gardent leur couleur : seul le rang change.
      */
-    suspend fun replaceColors(colors: List<CircuitColor>)
+    suspend fun reorderColors(colors: List<CircuitColor>)
 
     /** @return la couleur creee, placee en fin de liste (la plus difficile). */
     suspend fun addColor(name: String, argb: Int): CircuitColor
