@@ -2,6 +2,7 @@ package com.topo.core.data.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import com.topo.core.data.dao.BackupDao
 import com.topo.core.data.dao.BlocDao
 import com.topo.core.data.dao.CircuitColorDao
 import com.topo.core.data.dao.HoldDao
@@ -47,6 +48,7 @@ abstract class TopoDatabase : RoomDatabase() {
     abstract fun movementDao(): MovementDao
     abstract fun circuitColorDao(): CircuitColorDao
     abstract fun settingsDao(): SettingsDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         const val NAME = "topo.db"

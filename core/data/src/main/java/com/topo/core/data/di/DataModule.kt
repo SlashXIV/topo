@@ -8,10 +8,12 @@ import com.topo.core.data.repository.CircuitColorRepositoryImpl
 import com.topo.core.data.repository.SessionRepositoryImpl
 import com.topo.core.data.repository.SettingsRepositoryImpl
 import com.topo.core.data.storage.InternalBlocImageStore
+import com.topo.core.data.storage.ZipLogbookBackup
 import com.topo.core.domain.repository.BetaRepository
 import com.topo.core.domain.repository.BlocImageStore
 import com.topo.core.domain.repository.BlocRepository
 import com.topo.core.domain.repository.CircuitColorRepository
+import com.topo.core.domain.repository.LogbookBackup
 import com.topo.core.domain.repository.SessionRepository
 import com.topo.core.domain.repository.SettingsRepository
 import dagger.Binds
@@ -49,6 +51,10 @@ internal abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindBlocImageStore(impl: InternalBlocImageStore): BlocImageStore
+
+    @Binds
+    @Singleton
+    abstract fun bindLogbookBackup(impl: ZipLogbookBackup): LogbookBackup
 
     @Binds
     @Singleton

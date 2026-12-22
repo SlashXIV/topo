@@ -105,7 +105,7 @@ internal class InternalBlocImageStore @Inject constructor(
             else -> false
         }
 
-    private companion object {
+    internal companion object {
         const val DIRECTORY = "blocs"
     }
 }
