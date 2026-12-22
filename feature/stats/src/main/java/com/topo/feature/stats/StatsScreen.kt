@@ -53,6 +53,7 @@ import com.topo.core.ui.component.hatched
 import com.topo.core.ui.motion.CountUp
 import com.topo.core.ui.motion.LocalMotionLevel
 import com.topo.core.ui.motion.Motion
+import com.topo.core.ui.text.gradeLabel
 import com.topo.core.ui.text.labelRes
 import com.topo.core.ui.theme.TopoTheme
 import java.time.format.DateTimeFormatter
@@ -164,7 +165,7 @@ private fun StatsContent(stats: ClimbingStatistics, settings: AppSettings, heade
             item {
                 SectionTitle(stringResource(R.string.stats_by_month_title), stringResource(R.string.stats_by_month_hint))
             }
-            item { MonthChart(stats.months, settings.difficultyDisplay) }
+            item { MonthChart(stats.months, settings) }
         }
 
         if (stats.colorBuckets.isNotEmpty()) {
@@ -191,7 +192,9 @@ private fun StatsContent(stats: ClimbingStatistics, settings: AppSettings, heade
                     stringResource(R.string.stats_by_grade_hint, stringResource(settings.gradeScale.labelRes)),
                 )
             }
-            itemsIndexed(stats.gradeBuckets) { i, bucket -> BucketRow(bucket, maxTotal, i) }
+            itemsIndexed(stats.gradeBuckets) { i, bucket ->
+                BucketRow(bucket, maxTotal, i, label = gradeLabel(bucket.label, settings.gradeScale))
+            }
             item { Legend(listOf(null)) }
         }
     }
@@ -343,7 +346,7 @@ private fun BucketRow(
  * sont ecrits : ni la hauteur ni la couleur ne sont seules a les dire.
  */
 @Composable
-private fun MonthChart(months: List<MonthBucket>, display: DifficultyDisplay) {
+private fun MonthChart(months: List<MonthBucket>, settings: AppSettings) {
     val colors = TopoTheme.colors
     val max = months.maxOf(MonthBucket::sent)
     Column {
@@ -354,7 +357,7 @@ private fun MonthChart(months: List<MonthBucket>, display: DifficultyDisplay) {
         ) {
             months.forEachIndexed { i, bucket ->
                 val growth = rememberGrowth(i)
-                val spoken = bucket.describe(display)
+                val spoken = bucket.describe(settings)
                 Column(
                     Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -387,8 +390,9 @@ private fun MonthChart(months: List<MonthBucket>, display: DifficultyDisplay) {
                         style = TopoTheme.type.cote,
                         color = colors.ink2,
                     )
-                    bucket.bestLevel(display)?.let { FitText(it, style = TopoTheme.type.label) }
-                    bucket.bestColor?.takeIf { it.name == bucket.bestLevel(display) }?.let { ColorDot(Color(it.argb)) }
+                    val best = bucket.bestLevel(settings)
+                    if (best != null) FitText(best, style = TopoTheme.type.label)
+                    bucket.bestColor?.takeIf { it.name == best }?.let { ColorDot(Color(it.argb)) }
                 }
             }
         }
@@ -399,15 +403,19 @@ private fun MonthChart(months: List<MonthBucket>, display: DifficultyDisplay) {
  * Meilleur niveau du mois dans le systeme mis en avant, a defaut dans l'autre : la
  * salle passe des couleurs aux chiffres, et les mois d'avant n'ont que des couleurs.
  */
-private fun MonthBucket.bestLevel(display: DifficultyDisplay): String? = when (display) {
-    DifficultyDisplay.COLOR -> bestColor?.name ?: bestGrade
-    DifficultyDisplay.GRADE -> bestGrade ?: bestColor?.name
+@Composable
+private fun MonthBucket.bestLevel(settings: AppSettings): String? {
+    val grade = bestGrade?.let { gradeLabel(it, settings.gradeScale) }
+    return when (settings.difficultyDisplay) {
+        DifficultyDisplay.COLOR -> bestColor?.name ?: grade
+        DifficultyDisplay.GRADE -> grade ?: bestColor?.name
+    }
 }
 
 @Composable
-private fun MonthBucket.describe(display: DifficultyDisplay): String {
+private fun MonthBucket.describe(settings: AppSettings): String {
     val name = month.format(MonthName)
-    return when (val best = bestLevel(display)) {
+    return when (val best = bestLevel(settings)) {
         null -> pluralStringResource(R.plurals.stats_month_description, sent, name, sent)
         else -> pluralStringResource(R.plurals.stats_month_description_best, sent, name, sent, best)
     }

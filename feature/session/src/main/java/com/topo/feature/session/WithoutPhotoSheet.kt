@@ -43,6 +43,7 @@ import com.topo.core.ui.component.TopoSheet
 import com.topo.core.ui.component.TopoText
 import com.topo.core.ui.component.UppercaseText
 import com.topo.core.ui.motion.rememberHaptics
+import com.topo.core.ui.text.gradeLabel
 import com.topo.core.ui.theme.TopoTheme
 import com.topo.core.ui.R as CoreR
 
@@ -102,7 +103,11 @@ internal fun WithoutPhotoSheet(
                 }
 
                 DifficultyDisplay.GRADE -> settings.gradeScale.grades.forEach { grade ->
-                    LevelRow(BlocLevel.Grade(grade, settings.gradeScale), grade, null, blocs, status, onAdd, onRemove)
+                    LevelRow(
+                        BlocLevel.Grade(grade, settings.gradeScale),
+                        gradeLabel(grade, settings.gradeScale),
+                        null, blocs, status, onAdd, onRemove,
+                    )
                 }
             }
         }
@@ -149,7 +154,7 @@ private fun LevelRow(
             )
             TopoText(
                 "$count",
-                style = TopoTheme.type.cote,
+                style = TopoTheme.type.cote.copy(fontSize = TopoTheme.type.body.fontSize),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.widthIn(min = 32.dp).clearAndSetSemantics { },
             )
@@ -166,7 +171,7 @@ private fun LevelRow(
     Rule(color = TopoTheme.colors.rule)
 }
 
-/** « Sans photo : Jaune × 4 · Vert × 6 », du plus facile au plus dur ; rouvre le compteur. */
+/** « Sans photo : Jaune (4) · Vert (6) », du plus facile au plus dur ; rouvre le compteur. */
 @Composable
 internal fun WithoutPhotoSummary(blocs: List<Bloc>, circuit: List<CircuitColor>, onClick: () -> Unit) {
     val colors = circuit.associateBy(CircuitColor::id)
@@ -178,7 +183,12 @@ internal fun WithoutPhotoSummary(blocs: List<Bloc>, circuit: List<CircuitColor>,
                 { it.gradeScale?.grades?.indexOf(it.grade) ?: Int.MAX_VALUE },
             ),
         )
-        .groupingBy { colors[it.colorId]?.name ?: it.grade ?: unknown }
+        .map { bloc ->
+            val scale = bloc.gradeScale
+            val grade = bloc.grade
+            colors[bloc.colorId]?.name ?: if (grade != null && scale != null) gradeLabel(grade, scale) else unknown
+        }
+        .groupingBy { it }
         .eachCount()
         .map { (label, count) -> stringResource(R.string.session_without_photo_count, label, count) }
     Row(

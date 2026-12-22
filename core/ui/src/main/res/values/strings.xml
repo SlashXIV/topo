@@ -15,6 +15,7 @@
     <string name="grade_scale_french">Française</string>
     <string name="grade_scale_v">Échelle V</string>
     <string name="grade_scale_climb_up">Climb Up</string>
+    <string name="grade_climb_up_level">Niveau %1$s</string>
 
     <string name="difficulty_display_color">Couleur du circuit</string>
     <string name="difficulty_display_grade">Cotation chiffrée</string>

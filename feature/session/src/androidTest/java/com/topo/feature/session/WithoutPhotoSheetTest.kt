@@ -14,6 +14,7 @@ import com.topo.core.domain.model.BlocLevel
 import com.topo.core.domain.model.BlocStatus
 import com.topo.core.domain.model.DifficultyDisplay
 import com.topo.core.domain.model.GradeScale
+import com.topo.core.ui.R as CoreR
 import org.junit.Rule
 import org.junit.Test
 
@@ -39,8 +40,9 @@ class WithoutPhotoSheetTest {
                 onDismiss = {},
             )
         }
-        val add = composeRule.onNodeWithContentDescription(resources.getString(R.string.session_without_photo_add, "5"))
-        val remove = composeRule.onNodeWithContentDescription(resources.getString(R.string.session_without_photo_remove, "5"))
+        val label = resources.getString(CoreR.string.grade_climb_up_level, "5")
+        val add = composeRule.onNodeWithContentDescription(resources.getString(R.string.session_without_photo_add, label))
+        val remove = composeRule.onNodeWithContentDescription(resources.getString(R.string.session_without_photo_remove, label))
 
         remove.assertIsEnabled()
         add.performClick()

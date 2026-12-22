@@ -1,6 +1,8 @@
 package com.topo.core.ui.text
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.topo.core.domain.model.DifficultyDisplay
 import com.topo.core.domain.model.GradeScale
 import com.topo.core.ui.R
@@ -20,6 +22,14 @@ val GradeScale.labelRes: Int
         GradeScale.V_SCALE -> R.string.grade_scale_v
         GradeScale.CLIMB_UP -> R.string.grade_scale_climb_up
     }
+
+/**
+ * Une cotation telle qu'on la lit hors de son selecteur. Un niveau de salle n'est
+ * qu'un chiffre : seul a cote d'un compte, « 2 » ne se distinguerait pas de lui.
+ */
+@Composable
+fun gradeLabel(grade: String, scale: GradeScale): String =
+    if (scale == GradeScale.CLIMB_UP) stringResource(R.string.grade_climb_up_level, grade) else grade
 
 @get:StringRes
 val DifficultyDisplay.labelRes: Int

@@ -1,3 +1,6 @@
+// La version androidx corrige des defauts d'avant l'API 24 ; le projet commence a 26.
+@file:Suppress("ExifInterface")
+
 package com.topo.core.data.storage
 
 import android.content.Context

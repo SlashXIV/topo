@@ -56,6 +56,8 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -261,24 +263,33 @@ fun SessionDetailScreen(
         }
         // L'import reste a cote de la photo, toujours atteignable : le proposer
         // uniquement dans l'etat vide le rendrait introuvable des le premier bloc.
+        // Ecran etroit ou grande police : sans leur icone, les libelles tiennent ;
+        // avec, « Photo » se coupait au milieu du mot a 320 dp et 130 %.
+        // Division explicite : toSp() suit l'agrandissement non lineaire d'Android, qui
+        // laisse une grande largeur inchangee.
+        val density = LocalDensity.current
+        val roomForIcons = LocalWindowInfo.current.containerSize.width / density.density / density.fontScale >= 300f
         Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TopoButton(
                 text = stringResource(R.string.session_detail_capture),
                 onClick = { onCaptureBloc(sessionId) },
-                icon = TopoIcons.Camera,
-                modifier = Modifier.weight(1f).testTag(CaptureBlocTestTag),
+                icon = TopoIcons.Camera.takeIf { roomForIcons },
+                modifier = Modifier.weight(1f).fillMaxHeight().testTag(CaptureBlocTestTag),
             )
             TopoButton(
                 text = stringResource(R.string.session_without_photo),
                 onClick = { showWithoutPhoto = true },
                 style = ButtonStyle.Line,
-                icon = TopoIcons.Add,
-                modifier = Modifier.weight(1f).testTag(LogWithoutPhotoTestTag),
+                icon = TopoIcons.Add.takeIf { roomForIcons },
+                modifier = Modifier.weight(1f).fillMaxHeight().testTag(LogWithoutPhotoTestTag),
             )
-            Box(Modifier.border(1.5.dp, TopoTheme.colors.ink, RoundedCornerShape(3.dp))) {
+            Box(
+                Modifier.fillMaxHeight().border(1.5.dp, TopoTheme.colors.ink, RoundedCornerShape(3.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
                 IconAction(
                     TopoIcons.Gallery,
                     contentDescription = stringResource(R.string.session_detail_import),
