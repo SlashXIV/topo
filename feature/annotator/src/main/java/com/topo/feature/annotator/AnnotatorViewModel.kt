@@ -8,7 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.topo.core.domain.model.BlocDetail
 import com.topo.core.domain.model.BoundingBox
 import com.topo.core.domain.model.CircuitColor
-import com.topo.core.domain.model.GradeScale
+import com.topo.core.domain.model.AppSettings
 import com.topo.core.domain.model.Limb
 import com.topo.core.domain.repository.BetaRepository
 import com.topo.core.domain.repository.BlocImageStore
@@ -46,7 +46,7 @@ data class AnnotatorUiState(
     val circuitColor: CircuitColor? = null,
     /** Le circuit de la salle, pour l'etape de difficulte. */
     val circuit: List<CircuitColor> = emptyList(),
-    val gradeScale: GradeScale = GradeScale.FRENCH,
+    val settings: AppSettings = AppSettings.Default,
     val mode: AnnotationMode = AnnotationMode.ADD_HOLD,
     val selectedLimb: Limb = Limb.RIGHT_HAND,
     /**
@@ -110,7 +110,7 @@ class AnnotatorViewModel @Inject constructor(
             imageFile = detail?.let { imageStore.resolve(it.bloc.imagePath) },
             circuitColor = detail?.bloc?.colorId?.let { id -> colors.firstOrNull { it.id == id } },
             circuit = colors,
-            gradeScale = settings.gradeScale,
+            settings = settings,
             detectionZone = detail?.bloc?.detectionZone,
             isReliefAvailable = reliefEstimator.isAvailable,
         )
@@ -208,7 +208,7 @@ class AnnotatorViewModel @Inject constructor(
      */
     fun setBlocGrade(grade: String?) {
         val currentBlocId = blocId.value ?: return
-        val scale = uiState.value.gradeScale
+        val scale = uiState.value.settings.gradeScale
         viewModelScope.launch {
             val bloc = blocRepository.getBloc(currentBlocId) ?: return@launch
             blocRepository.updateBloc(bloc.copy(grade = grade, gradeScale = grade?.let { scale }))

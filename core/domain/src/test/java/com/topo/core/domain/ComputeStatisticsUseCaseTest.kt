@@ -10,7 +10,11 @@ import org.junit.Test
 
 class ComputeStatisticsUseCaseTest {
 
-    private val compute = ComputeStatisticsUseCase()
+    private fun compute(
+        blocs: List<Bloc>,
+        circuit: List<CircuitColor>,
+        scale: GradeScale = GradeScale.FRENCH,
+    ) = ComputeStatisticsUseCase()(blocs, circuit, scale)
 
     private val circuit = listOf(
         CircuitColor("jaune", "Jaune", 0xFFF2C14E.toInt(), 0),
@@ -68,11 +72,31 @@ class ComputeStatisticsUseCaseTest {
                 bloc(grade = "V2", scale = GradeScale.V_SCALE),
             ),
             circuit,
+            GradeScale.V_SCALE,
         )
 
         // Le piege du tri textuel : « V10 » precede « V9 » en alphabetique.
         assertThat(stats.gradeBuckets.map { it.label })
             .containsExactly("V2", "V9", "V10").inOrder()
+    }
+
+    /** « 4 » existe dans les deux echelles, et un 9 de salle n'est pas au-dessus d'un 7A. */
+    @Test
+    fun `grades of another scale are never mixed in`() {
+        val blocs = listOf(
+            bloc(grade = "4", status = BlocStatus.SENT),
+            bloc(grade = "7A", status = BlocStatus.SENT),
+            bloc(grade = "4", scale = GradeScale.CLIMB_UP, status = BlocStatus.SENT),
+            bloc(grade = "5", scale = GradeScale.CLIMB_UP, status = BlocStatus.SENT),
+        )
+
+        val gym = compute(blocs, circuit, GradeScale.CLIMB_UP)
+        assertThat(gym.bestGrade).isEqualTo("5")
+        assertThat(gym.gradeBuckets.map { it.label to it.total }).containsExactly("4" to 1, "5" to 1).inOrder()
+
+        val french = compute(blocs, circuit, GradeScale.FRENCH)
+        assertThat(french.bestGrade).isEqualTo("7A")
+        assertThat(french.gradeBuckets.map { it.label to it.total }).containsExactly("4" to 1, "7A" to 1).inOrder()
     }
 
     @Test

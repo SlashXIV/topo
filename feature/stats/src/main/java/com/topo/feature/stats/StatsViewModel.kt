@@ -2,9 +2,11 @@ package com.topo.feature.stats
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.topo.core.domain.model.AppSettings
 import com.topo.core.domain.model.ClimbingStatistics
 import com.topo.core.domain.repository.BlocRepository
 import com.topo.core.domain.repository.CircuitColorRepository
+import com.topo.core.domain.repository.SettingsRepository
 import com.topo.core.domain.usecase.ComputeStatisticsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 
 data class StatsUiState(
     val statistics: ClimbingStatistics = ClimbingStatistics.Empty,
+    val settings: AppSettings = AppSettings.Default,
     val isLoading: Boolean = true,
 )
 
@@ -22,6 +25,7 @@ data class StatsUiState(
 class StatsViewModel @Inject constructor(
     blocRepository: BlocRepository,
     circuitColorRepository: CircuitColorRepository,
+    settingsRepository: SettingsRepository,
     computeStatistics: ComputeStatisticsUseCase,
 ) : ViewModel() {
 
@@ -37,8 +41,13 @@ class StatsViewModel @Inject constructor(
     val uiState: StateFlow<StatsUiState> = combine(
         blocRepository.observeAllBlocs(),
         circuitColorRepository.observeColors(),
-    ) { blocs, circuit ->
-        StatsUiState(statistics = computeStatistics(blocs, circuit), isLoading = false)
+        settingsRepository.observeSettings(),
+    ) { blocs, circuit, settings ->
+        StatsUiState(
+            statistics = computeStatistics(blocs, circuit, settings.gradeScale),
+            settings = settings,
+            isLoading = false,
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),

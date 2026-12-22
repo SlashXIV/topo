@@ -29,11 +29,9 @@ import com.topo.core.domain.model.AppSettings
 import com.topo.core.domain.model.Bloc
 import com.topo.core.domain.model.BlocStatus
 import com.topo.core.domain.model.CircuitColor
-import com.topo.core.domain.model.DifficultyDisplay
 import com.topo.core.ui.component.ButtonStyle
-import com.topo.core.ui.component.CircuitColorPicker
+import com.topo.core.ui.component.DifficultyPickers
 import com.topo.core.ui.component.Eyebrow
-import com.topo.core.ui.component.GradePicker
 import com.topo.core.ui.component.IconAction
 import com.topo.core.ui.component.StatusStamp
 import com.topo.core.ui.component.Tag
@@ -97,16 +95,7 @@ fun BlocProgressSheet(
             Spacer(Modifier.width(8.dp))
         }
 
-        // Difficulte. Les deux systemes sont proposes, celui choisi dans les
-        // reglages en premier : la salle etiquette une couleur, le grimpeur
-        // estime un niveau, ce sont deux informations distinctes.
-        if (settings.difficultyDisplay == DifficultyDisplay.COLOR) {
-            CircuitColorPicker(circuit, bloc.colorId, onColorChange)
-            GradePicker(settings.gradeScale, bloc.grade, onGradeChange)
-        } else {
-            GradePicker(settings.gradeScale, bloc.grade, onGradeChange)
-            CircuitColorPicker(circuit, bloc.colorId, onColorChange)
-        }
+        DifficultyPickers(bloc, settings, circuit, onColorChange, onGradeChange)
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Eyebrow(stringResource(R.string.session_bloc_status), color = colors.ink2)

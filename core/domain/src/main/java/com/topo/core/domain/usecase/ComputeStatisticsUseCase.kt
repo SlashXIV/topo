@@ -5,6 +5,7 @@ import com.topo.core.domain.model.BlocStatus
 import com.topo.core.domain.model.CircuitColor
 import com.topo.core.domain.model.ClimbingStatistics
 import com.topo.core.domain.model.DifficultyBucket
+import com.topo.core.domain.model.GradeScale
 import javax.inject.Inject
 
 /**
@@ -21,7 +22,15 @@ import javax.inject.Inject
  */
 class ComputeStatisticsUseCase @Inject constructor() {
 
-    operator fun invoke(blocs: List<Bloc>, circuit: List<CircuitColor>): ClimbingStatistics {
+    /**
+     * @param scale echelle choisie dans les reglages. Les cotations des autres echelles
+     *        sont laissees de cote : un rang francais et un rang V ne se comparent pas.
+     */
+    operator fun invoke(
+        blocs: List<Bloc>,
+        circuit: List<CircuitColor>,
+        scale: GradeScale,
+    ): ClimbingStatistics {
         if (blocs.isEmpty()) return ClimbingStatistics.Empty
 
         val sent = blocs.filter { it.status.isSent }
@@ -34,9 +43,9 @@ class ComputeStatisticsUseCase @Inject constructor() {
             totalAttempts = blocs.sumOf(Bloc::attempts),
             // Le meilleur niveau se lit sur les blocs REUSSIS : avoir essaye un
             // 8A ne fait pas de soi un grimpeur de 8A.
-            bestGrade = sent.maxByOrNull { it.gradeRank ?: -1 }?.takeIf { it.gradeRank != null }?.grade,
+            bestGrade = sent.mapNotNull { it.gradeIn(scale) }.maxByOrNull { scale.rankOf(it) ?: -1 },
             bestColor = sent.mapNotNull { colorsById[it.colorId] }.maxByOrNull(CircuitColor::rank),
-            gradeBuckets = gradeBuckets(blocs),
+            gradeBuckets = gradeBuckets(blocs, scale),
             colorBuckets = colorBuckets(blocs, circuit),
         )
     }
@@ -45,19 +54,19 @@ class ComputeStatisticsUseCase @Inject constructor() {
      * Une barre par cotation REPRESENTEE, pas par cotation existante : afficher
      * les 24 crans de l'echelle francaise pour trois blocs noierait le signal.
      */
-    private fun gradeBuckets(blocs: List<Bloc>): List<DifficultyBucket> = blocs
-        .filter { it.grade != null && it.gradeRank != null }
-        .groupBy { it.grade!! }
-        .map { (label, group) ->
+    private fun gradeBuckets(blocs: List<Bloc>, scale: GradeScale): List<DifficultyBucket> {
+        val byGrade = blocs.groupBy { it.gradeIn(scale) }
+        return scale.grades.mapIndexedNotNull { rank, label ->
+            val group = byGrade[label] ?: return@mapIndexedNotNull null
             DifficultyBucket(
                 label = label,
-                rank = group.first().gradeRank!!,
+                rank = rank,
                 argb = null,
                 total = group.size,
                 sent = group.count { it.status.isSent },
             )
         }
-        .sortedBy(DifficultyBucket::rank)
+    }
 
     /**
      * Seules les couleurs tentees sont representees : sur l'appareil, six lignes

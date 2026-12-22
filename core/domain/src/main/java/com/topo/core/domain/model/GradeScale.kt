@@ -42,6 +42,15 @@ enum class GradeScale(val grades: List<String>) {
             "V9", "V10", "V11", "V12", "V13", "V14", "V15", "V16", "V17",
         ),
     ),
+
+    /**
+     * Niveaux Climb Up, de 1 (le plus facile) a 9, qui remplacent les couleurs de la
+     * salle depuis l'automne 2026. Aucune correspondance officielle avec les couleurs.
+     *
+     * « 3 » et « 4 » existent aussi en cotation francaise : une etiquette ne se lit
+     * jamais sans son echelle (cf. [Bloc.gradeIn]).
+     */
+    CLIMB_UP(grades = List(9) { "${it + 1}" }),
     ;
 
     /**
@@ -53,12 +62,4 @@ enum class GradeScale(val grades: List<String>) {
      * facile de la liste.
      */
     fun rankOf(grade: String): Int? = grades.indexOf(grade).takeIf { it >= 0 }
-
-    /** true si l'etiquette appartient a cette echelle. */
-    fun contains(grade: String): Boolean = rankOf(grade) != null
-
-    companion object {
-        /** Echelle a laquelle appartient une etiquette, si une seule la reconnait. */
-        fun scaleOf(grade: String): GradeScale? = entries.singleOrNull { it.contains(grade) }
-    }
 }

@@ -15,7 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.topo.core.domain.model.AppSettings
+import com.topo.core.domain.model.Bloc
 import com.topo.core.domain.model.CircuitColor
+import com.topo.core.domain.model.DifficultyDisplay
 import com.topo.core.domain.model.GradeScale
 import com.topo.core.ui.R
 import com.topo.core.ui.text.labelRes
@@ -29,9 +32,32 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 // et par l'etape de difficulte qui suit la photo d'un bloc : deux ecrans, un seul
 // endroit ou le choix se dessine.
 
+/**
+ * Les deux selecteurs, celui choisi dans les reglages en premier : la salle etiquette
+ * une couleur ou un niveau, le grimpeur estime une cotation, ce sont deux informations
+ * distinctes.
+ */
+@Composable
+fun DifficultyPickers(
+    bloc: Bloc,
+    settings: AppSettings,
+    circuit: List<CircuitColor>,
+    onColorChange: (String?) -> Unit,
+    onGradeChange: (String?) -> Unit,
+) {
+    val scale = settings.gradeScale
+    if (settings.difficultyDisplay == DifficultyDisplay.COLOR) {
+        CircuitColorPicker(circuit, bloc.colorId, onColorChange)
+        GradePicker(scale, bloc.gradeIn(scale), onGradeChange)
+    } else {
+        GradePicker(scale, bloc.gradeIn(scale), onGradeChange)
+        CircuitColorPicker(circuit, bloc.colorId, onColorChange)
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CircuitColorPicker(
+private fun CircuitColorPicker(
     circuit: List<CircuitColor>,
     selectedId: String?,
     onSelect: (String?) -> Unit,
@@ -67,7 +93,7 @@ fun CircuitColorPicker(
  * tandis que l'echelle devient visible dans son ordre.
  */
 @Composable
-fun GradePicker(
+private fun GradePicker(
     gradeScale: GradeScale,
     selectedGrade: String?,
     onSelect: (String?) -> Unit,

@@ -19,7 +19,7 @@
     <string name="stats_by_color_hint">Du plus facile au plus dur</string>
     <string name="stats_uncolored">Sans couleur</string>
     <string name="stats_by_grade_title">Par cotation</string>
-    <string name="stats_by_grade_hint">Seules les cotations utilisées apparaissent</string>
+    <string name="stats_by_grade_hint">Échelle %1$s, celle de tes réglages</string>
 
     <!-- Lecture d'une barre par TalkBack : nom, reussis, tentes. -->
     <plurals name="stats_bucket_description">

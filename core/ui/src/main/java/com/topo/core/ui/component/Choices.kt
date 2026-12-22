@@ -44,11 +44,13 @@ fun Tag(
     ) {
         Row(
             Modifier
+                // Un niveau d'un seul chiffre ferait 29 dp de large : trop etroit pour le pouce.
+                .defaultMinSize(minWidth = 48.dp)
                 .height(36.dp)
                 .clip(TagShape)
                 .then(if (selected) Modifier.background(colors.ink) else Modifier.border(1.dp, colors.ink, TagShape))
                 .padding(horizontal = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leading?.invoke()

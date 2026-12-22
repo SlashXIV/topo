@@ -18,6 +18,7 @@ val GradeScale.labelRes: Int
     get() = when (this) {
         GradeScale.FRENCH -> R.string.grade_scale_french
         GradeScale.V_SCALE -> R.string.grade_scale_v
+        GradeScale.CLIMB_UP -> R.string.grade_scale_climb_up
     }
 
 @get:StringRes

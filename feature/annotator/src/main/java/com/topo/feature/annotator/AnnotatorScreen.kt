@@ -1,10 +1,10 @@
 package com.topo.feature.annotator
 
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.topo.core.domain.model.Bloc
 import com.topo.core.domain.model.CircuitColor
-import com.topo.core.domain.model.GradeScale
-import com.topo.core.ui.component.CircuitColorPicker
-import com.topo.core.ui.component.GradePicker
+import com.topo.core.domain.model.AppSettings
+import com.topo.core.ui.component.DifficultyPickers
 import com.topo.core.ui.R as CoreR
 import android.content.res.Resources
 import androidx.compose.foundation.layout.heightIn
@@ -115,10 +115,9 @@ fun AnnotatorScreen(
     uiState.blocDetail?.bloc?.let { bloc ->
         if (showDifficultyStep) {
             DifficultyStepSheet(
+                bloc = bloc,
+                settings = uiState.settings,
                 circuit = uiState.circuit,
-                selectedColorId = bloc.colorId,
-                gradeScale = uiState.gradeScale,
-                selectedGrade = bloc.grade,
                 onColorChange = viewModel::setBlocColor,
                 onGradeChange = viewModel::setBlocGrade,
                 onDone = { showDifficultyStep = false },
@@ -660,17 +659,16 @@ private fun ModeTabs(selected: AnnotationMode, onSelect: (AnnotationMode) -> Uni
 
 @Composable
 private fun DifficultyStepSheet(
+    bloc: Bloc,
+    settings: AppSettings,
     circuit: List<CircuitColor>,
-    selectedColorId: String?,
-    gradeScale: GradeScale,
-    selectedGrade: String?,
     onColorChange: (String?) -> Unit,
     onGradeChange: (String?) -> Unit,
     onDone: () -> Unit,
 ) {
     TopoSheet(
         onDismissRequest = onDone,
-        actions = { DifficultyStepAction(selectedColorId, selectedGrade, onDone) },
+        actions = { DifficultyStepAction(bloc.colorId, bloc.grade, onDone) },
     ) {
         UppercaseText(stringResource(R.string.annotator_difficulty_title), style = TopoTheme.type.posterSmall, maxLines = 2)
         TopoText(
@@ -678,8 +676,7 @@ private fun DifficultyStepSheet(
             style = TopoTheme.type.body,
             color = TopoTheme.colors.ink2,
         )
-        CircuitColorPicker(circuit, selectedColorId, onColorChange)
-        GradePicker(gradeScale, selectedGrade, onGradeChange)
+        DifficultyPickers(bloc, settings, circuit, onColorChange, onGradeChange)
     }
 }
 

@@ -43,19 +43,10 @@ class GradeScaleTest {
     }
 
     @Test
-    fun `a label resolves to the single scale that knows it`() {
-        assertThat(GradeScale.scaleOf("7A")).isEqualTo(GradeScale.FRENCH)
-        assertThat(GradeScale.scaleOf("V6")).isEqualTo(GradeScale.V_SCALE)
-        assertThat(GradeScale.scaleOf("inconnu")).isNull()
-    }
-
-    @Test
-    fun `no label is shared between the two scales`() {
-        val shared = GradeScale.FRENCH.grades.intersect(GradeScale.V_SCALE.grades.toSet())
-
-        // Une etiquette commune rendrait `scaleOf` ambigue et l'echelle d'un
-        // bloc indeterminable a la relecture.
-        assertThat(shared).isEmpty()
+    fun `gym levels run from 1 to 9`() {
+        assertThat(GradeScale.CLIMB_UP.grades.first()).isEqualTo("1")
+        assertThat(GradeScale.CLIMB_UP.grades.last()).isEqualTo("9")
+        assertThat(GradeScale.CLIMB_UP.rankOf("5")).isEqualTo(4)
     }
 
     @Test
@@ -71,5 +62,6 @@ class GradeScaleTest {
     fun `persisted scale ordinals are frozen`() {
         assertThat(GradeScale.FRENCH.ordinal).isEqualTo(0)
         assertThat(GradeScale.V_SCALE.ordinal).isEqualTo(1)
+        assertThat(GradeScale.CLIMB_UP.ordinal).isEqualTo(2)
     }
 }

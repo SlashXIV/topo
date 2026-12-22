@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.topo.core.domain.model.AppSettings
 import com.topo.core.domain.model.ClimbingStatistics
 import com.topo.core.domain.model.DifficultyBucket
 import com.topo.core.ui.component.ColorDot
@@ -50,6 +51,7 @@ import com.topo.core.ui.component.hatched
 import com.topo.core.ui.motion.CountUp
 import com.topo.core.ui.motion.LocalMotionLevel
 import com.topo.core.ui.motion.Motion
+import com.topo.core.ui.text.labelRes
 import com.topo.core.ui.theme.TopoTheme
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -92,13 +94,13 @@ fun StatsScreen(
                 )
             }
 
-            else -> StatsContent(uiState.statistics, header)
+            else -> StatsContent(uiState.statistics, uiState.settings, header)
         }
     }
 }
 
 @Composable
-private fun StatsContent(stats: ClimbingStatistics, header: @Composable () -> Unit) {
+private fun StatsContent(stats: ClimbingStatistics, settings: AppSettings, header: @Composable () -> Unit) {
     val maxTotal = stats.maxBucketTotal()
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -172,7 +174,10 @@ private fun StatsContent(stats: ClimbingStatistics, header: @Composable () -> Un
 
         if (stats.gradeBuckets.isNotEmpty()) {
             item {
-                SectionTitle(stringResource(R.string.stats_by_grade_title), stringResource(R.string.stats_by_grade_hint))
+                SectionTitle(
+                    stringResource(R.string.stats_by_grade_title),
+                    stringResource(R.string.stats_by_grade_hint, stringResource(settings.gradeScale.labelRes)),
+                )
             }
             itemsIndexed(stats.gradeBuckets) { i, bucket -> BucketRow(bucket, maxTotal, i) }
             item { Legend(listOf(null)) }
