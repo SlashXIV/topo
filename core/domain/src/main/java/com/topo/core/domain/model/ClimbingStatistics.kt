@@ -29,6 +29,8 @@ data class ClimbingStatistics(
     val sentCount: Int,
     val flashCount: Int,
     val totalAttempts: Int,
+    /** Reussites portant au moins un essai. */
+    val countedSends: Int,
     /** Meilleure cotation REUSSIE, pas simplement tentee. */
     val bestGrade: String?,
     /** Meilleure couleur reussie. */
@@ -45,12 +47,16 @@ data class ClimbingStatistics(
      */
     val flashRate: Float get() = if (sentCount == 0) 0f else flashCount.toFloat() / sentCount
 
-    /** Essais moyens par reussite. Nul tant que rien n'est reussi. */
-    val attemptsPerSend: Float? get() = if (sentCount == 0) null else totalAttempts.toFloat() / sentCount
+    /**
+     * Essais moyens par reussite, parmi celles dont les essais ont ete comptes : une
+     * reussite notee sans aucun essai ne dit rien du travail fourni, et tirait la
+     * moyenne vers zero. Nul tant qu'il n'y en a pas.
+     */
+    val attemptsPerSend: Float? get() = if (countedSends == 0) null else totalAttempts.toFloat() / countedSends
 
     val isEmpty: Boolean get() = blocCount == 0
 
     companion object {
-        val Empty = ClimbingStatistics(0, 0, 0, 0, null, null, emptyList(), emptyList())
+        val Empty = ClimbingStatistics(0, 0, 0, 0, 0, null, null, emptyList(), emptyList())
     }
 }

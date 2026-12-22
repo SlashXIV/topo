@@ -1,7 +1,11 @@
 package com.topo.core.domain.model
 
 /**
- * Un bloc photographie : une voie, au sein d'une session.
+ * Un bloc : une voie, au sein d'une session.
+ *
+ * Photographie le plus souvent. Un bloc SANS photo ([imagePath] nul) ne fait que
+ * compter dans les statistiques : les blocs faciles, qu'on enchaine sans vouloir les
+ * annoter. Ses dimensions valent alors 0.
  *
  * [imagePath] est un chemin RELATIF au repertoire d'images de l'application, jamais
  * un chemin absolu ni un `content://`. Deux raisons :
@@ -17,7 +21,7 @@ package com.topo.core.domain.model
 data class Bloc(
     val id: String,
     val sessionId: String,
-    val imagePath: String,
+    val imagePath: String?,
     val imageWidth: Int,
     val imageHeight: Int,
     /** Etiquette de cotation, tiree de [gradeScale]. */
@@ -42,9 +46,11 @@ data class Bloc(
     val detectionZone: BoundingBox? = null,
 ) {
     init {
-        require(imagePath.isNotBlank()) { "Chemin d'image vide" }
-        require(imageWidth > 0 && imageHeight > 0) {
-            "Dimensions d'image invalides : ${imageWidth}x$imageHeight"
+        if (imagePath != null) {
+            require(imagePath.isNotBlank()) { "Chemin d'image vide" }
+            require(imageWidth > 0 && imageHeight > 0) {
+                "Dimensions d'image invalides : ${imageWidth}x$imageHeight"
+            }
         }
         require(attempts >= 0) { "Nombre d'essais negatif : $attempts" }
     }

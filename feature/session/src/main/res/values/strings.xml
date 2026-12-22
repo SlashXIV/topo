@@ -43,15 +43,29 @@
     <string name="session_detail_title_fallback">Séance</string>
     <string name="session_detail_back">Retour</string>
     <string name="session_detail_import">Importer depuis la galerie</string>
-    <string name="session_detail_capture">Photographier</string>
+    <string name="session_detail_capture">Photo</string>
     <string name="session_detail_empty_title">Aucun bloc</string>
-    <string name="session_detail_empty_message">Photographie un bloc ou importe une photo depuis ta galerie.</string>
+    <string name="session_detail_empty_message">Photographie un bloc, importe une photo depuis ta galerie, ou compte tes blocs faciles sans photo.</string>
     <string name="session_detail_filter_empty_title">Aucun bloc ne correspond</string>
     <string name="session_detail_filter_empty_message">Change de filtre pour revoir les autres blocs de la séance.</string>
     <string name="session_detail_filter_empty_action">Tout afficher</string>
     <string name="session_import_error">Import impossible</string>
     <string name="session_import_error_unreadable">Impossible de lire cette image : elle a peut-être été supprimée ou n’est plus accessible.</string>
     <string name="session_import_error_not_image">Ce fichier n’est pas une image lisible.</string>
+
+    <!-- Blocs reussis comptes sans photo -->
+    <string name="session_without_photo">Sans photo</string>
+    <string name="session_without_photo_hint">Compte tes blocs réussis sans les photographier : un appui sur + par bloc.</string>
+    <string name="session_without_photo_add">Ajouter un bloc %1$s</string>
+    <string name="session_without_photo_remove">Retirer un bloc %1$s</string>
+    <string name="session_without_photo_summary">Sans photo : %1$s</string>
+    <string name="session_without_photo_count">%1$s × %2$d</string>
+    <string name="session_without_photo_uncolored">Sans couleur</string>
+    <!-- Lecture d'une ligne du compteur par TalkBack : niveau, puis nombre. -->
+    <plurals name="session_without_photo_level">
+        <item quantity="one">%1$s, %2$d bloc</item>
+        <item quantity="other">%1$s, %2$d blocs</item>
+    </plurals>
 
     <!-- Filtres de la grille -->
     <!-- Recapitulatif en tete de seance -->

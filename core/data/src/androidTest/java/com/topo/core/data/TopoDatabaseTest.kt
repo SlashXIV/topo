@@ -4,7 +4,10 @@ import com.topo.core.data.mapper.toDomain
 import com.topo.core.data.repository.BetaRepositoryImpl
 import com.topo.core.data.repository.BlocRepositoryImpl
 import com.topo.core.data.repository.CircuitColorRepositoryImpl
+import com.topo.core.domain.model.BlocLevel
+import com.topo.core.domain.model.BlocStatus
 import com.topo.core.domain.model.BoundingBox
+import com.topo.core.domain.model.GradeScale
 import com.topo.core.domain.model.DetectedHold
 import com.topo.core.domain.model.HoldColor
 import com.topo.core.domain.model.HoldKind
@@ -216,6 +219,44 @@ class TopoDatabaseTest {
     fun a_fresh_database_starts_with_a_circuit_and_its_settings() = runTest {
         assertThat(database.circuitColorDao().getColors().map { it.rank }).isEqualTo(listOf(0, 1, 2, 3, 4))
         assertThat(database.settingsDao().getSettings()).isNotNull()
+    }
+
+    // --- Blocs sans photo --------------------------------------------------
+
+    @Test
+    fun blocs_without_a_photo_count_in_the_session_and_can_be_taken_back() = runTest {
+        val session = session()
+        database.sessionDao().upsert(session)
+        val photographed = bloc(sessionId = session.id, completed = true).copy(colorId = "vert")
+        database.blocDao().insert(photographed)
+        val repository = BlocRepositoryImpl(database.blocDao(), database.holdDao(), NoImageStore)
+        val green = BlocLevel.Color("vert")
+        val five = BlocLevel.Grade("5", GradeScale.CLIMB_UP)
+
+        repeat(2) { repository.logWithoutPhoto(session.id, green, BlocStatus.FLASHED, session.date) }
+        repository.logWithoutPhoto(session.id, green, BlocStatus.SENT, session.date)
+        repository.logWithoutPhoto(session.id, five, BlocStatus.FLASHED, session.date)
+        repository.unlogWithoutPhoto(session.id, green, BlocStatus.FLASHED)
+        // Rien a retirer a ce niveau et ce statut : sans effet, surtout pas sur un voisin.
+        repository.unlogWithoutPhoto(session.id, five, BlocStatus.SENT)
+
+        repository.observeBlocsForSession(session.id).test {
+            val (withPhoto, without) = awaitItem().partition { it.imagePath != null }
+            assertThat(withPhoto.map { it.id }).containsExactly(photographed.id)
+            assertThat(without.map { Triple(it.colorId, it.grade, it.status) }).containsExactly(
+                Triple("vert", null, BlocStatus.FLASHED),
+                Triple("vert", null, BlocStatus.SENT),
+                Triple(null, "5", BlocStatus.FLASHED),
+            )
+            assertThat(without.all { it.sentAt == session.date }).isTrue()
+            cancelAndIgnoreRemainingEvents()
+        }
+        database.sessionDao().observeSessionsWithCounts().test {
+            assertThat(awaitItem().single().completedCount).isEqualTo(4)
+            cancelAndIgnoreRemainingEvents()
+        }
+        // Un chemin vide designerait le repertoire des photos a l'effacement.
+        assertThat(database.sessionDao().getImagePathsForSession(session.id)).containsExactly(photographed.imagePath)
     }
 
     // --- Contraintes d'integrite -------------------------------------------

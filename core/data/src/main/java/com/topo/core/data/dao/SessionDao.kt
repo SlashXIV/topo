@@ -55,9 +55,10 @@ interface SessionDao {
 
     /**
      * Ne selectionne QUE la colonne utile : la suppression d'une seance doit aussi
-     * effacer les fichiers image, mais n'a aucun besoin des lignes completes.
+     * effacer les fichiers image, mais n'a aucun besoin des lignes completes. Un bloc
+     * sans photo n'a pas de fichier : son chemin vide designerait le repertoire.
      */
-    @Query("SELECT image_path FROM blocs WHERE session_id = :sessionId")
+    @Query("SELECT image_path FROM blocs WHERE session_id = :sessionId AND image_path != ''")
     suspend fun getImagePathsForSession(sessionId: String): List<String>
 
     /** Emporte blocs, prises et mouvements par cascade SQLite. */

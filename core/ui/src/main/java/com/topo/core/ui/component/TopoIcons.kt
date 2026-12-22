@@ -20,6 +20,7 @@ object TopoIcons {
     val Back = line("back", "M15 5l-7 7 7 7", "M8 12h12")
     val Close = line("close", "M6 6l12 12", "M18 6L6 18")
     val Add = line("add", "M12 5v14", "M5 12h14")
+    val Remove = line("remove", "M5 12h14")
     val Check = line("check", "M5 12.5l4 4L19 7")
     val Up = line("up", "M6 14l6-6 6 6")
     val Down = line("down", "M6 10l6 6 6-6")

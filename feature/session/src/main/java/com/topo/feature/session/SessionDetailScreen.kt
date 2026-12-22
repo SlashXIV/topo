@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
+import com.topo.core.ui.component.ButtonStyle
 import com.topo.core.ui.component.IconAction
 import com.topo.core.ui.component.PageHeader
 import com.topo.core.ui.component.Tag
@@ -75,6 +76,7 @@ import com.topo.core.ui.component.bleed
 const val BlocGridTestTag = "bloc-grid"
 const val ImportBlocTestTag = "import-bloc"
 const val CaptureBlocTestTag = "capture-bloc"
+const val LogWithoutPhotoTestTag = "log-without-photo"
 
 @Composable
 fun SessionDetailScreen(
@@ -93,6 +95,7 @@ fun SessionDetailScreen(
     val snackbarState = remember { TopoSnackbarState() }
     var progressBlocId by rememberSaveable { mutableStateOf<String?>(null) }
     var blocToDelete by remember { mutableStateOf<Bloc?>(null) }
+    var showWithoutPhoto by rememberSaveable { mutableStateOf(false) }
     var confirmSessionDelete by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -133,6 +136,8 @@ fun SessionDetailScreen(
         }
     }
 
+    val photographedCount = uiState.totalBlocs - uiState.blocsWithoutPhoto.size
+
     Box(modifier.fillMaxSize()) {
       // statusBarsPadding ici consomme l'encart : le haut de page, qui defile
       // avec la grille, ne passe jamais sous la barre d'etat.
@@ -159,9 +164,12 @@ fun SessionDetailScreen(
             if (uiState.totalBlocs > 0) {
                 SessionRecap(uiState.totalBlocs, uiState.sentCount, uiState.flashCount)
             }
-            // Les filtres n'apparaissent qu'a partir du deuxieme bloc : sur une
-            // seance qui en contient un seul, ils n'ont rien a filtrer.
-            if (uiState.totalBlocs > 1) {
+            if (uiState.blocsWithoutPhoto.isNotEmpty()) {
+                WithoutPhotoSummary(uiState.blocsWithoutPhoto, uiState.circuit) { showWithoutPhoto = true }
+            }
+            // Les filtres n'apparaissent qu'a partir du deuxieme bloc photographie :
+            // sur une seance qui en contient un seul, ils n'ont rien a filtrer.
+            if (photographedCount > 1) {
                 BlocFilterRow(
                     selected = uiState.filter,
                     counts = uiState.filterCounts,
@@ -186,7 +194,7 @@ fun SessionDetailScreen(
                     )
                 }
 
-                uiState.blocs.isEmpty() -> Column {
+                photographedCount > 0 && uiState.blocs.isEmpty() -> Column {
                     pageTop()
                     EmptyState(
                         title = stringResource(R.string.session_detail_filter_empty_title),
@@ -254,6 +262,13 @@ fun SessionDetailScreen(
                 icon = TopoIcons.Camera,
                 modifier = Modifier.weight(1f).testTag(CaptureBlocTestTag),
             )
+            TopoButton(
+                text = stringResource(R.string.session_without_photo),
+                onClick = { showWithoutPhoto = true },
+                style = ButtonStyle.Line,
+                icon = TopoIcons.Add,
+                modifier = Modifier.weight(1f).testTag(LogWithoutPhotoTestTag),
+            )
             Box(Modifier.border(1.5.dp, TopoTheme.colors.ink, RoundedCornerShape(3.dp))) {
                 IconAction(
                     TopoIcons.Gallery,
@@ -295,6 +310,17 @@ fun SessionDetailScreen(
                 },
             )
         }
+    }
+
+    if (showWithoutPhoto) {
+        WithoutPhotoSheet(
+            blocs = uiState.blocsWithoutPhoto,
+            settings = uiState.settings,
+            circuit = uiState.circuit,
+            onAdd = viewModel::logWithoutPhoto,
+            onRemove = viewModel::unlogWithoutPhoto,
+            onDismiss = { showWithoutPhoto = false },
+        )
     }
 
     if (confirmSessionDelete) {

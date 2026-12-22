@@ -184,6 +184,17 @@ class ComputeStatisticsUseCaseTest {
         assertThat(stats.attemptsPerSend).isWithin(0.01f).of(5f)
     }
 
+    /** Un bloc note « reussi » sans compter ses essais ne prouve pas qu'il en a fallu zero. */
+    @Test
+    fun `sends without counted attempts do not lower the average`() {
+        val stats = compute(
+            listOf(bloc(status = BlocStatus.SENT, attempts = 4), bloc(status = BlocStatus.SENT, attempts = 0)),
+            circuit,
+        )
+
+        assertThat(stats.attemptsPerSend).isWithin(0.01f).of(4f)
+    }
+
     private fun bloc(
         grade: String? = null,
         scale: GradeScale = GradeScale.FRENCH,

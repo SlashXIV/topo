@@ -2,6 +2,8 @@ package com.topo.core.domain.repository
 
 import com.topo.core.domain.model.Bloc
 import com.topo.core.domain.model.BlocDetail
+import com.topo.core.domain.model.BlocLevel
+import com.topo.core.domain.model.BlocStatus
 import com.topo.core.domain.model.Hold
 import kotlinx.coroutines.flow.Flow
 
@@ -48,6 +50,19 @@ interface BlocRepository {
         imageHeight: Int,
         grade: String? = null,
     ): String
+
+    /**
+     * Compte un bloc reussi sans photo, identifie par sa seule difficulte : une
+     * couleur du circuit, ou une cotation dans son echelle.
+     *
+     * @param status [BlocStatus.FLASHED] ou [BlocStatus.SENT].
+     * @param sentAt date de la seance, pas de la saisie : completer une seance d'il y a
+     *        deux mois ne doit pas gonfler le mois en cours.
+     */
+    suspend fun logWithoutPhoto(sessionId: String, level: BlocLevel, status: BlocStatus, sentAt: Long)
+
+    /** Retire le dernier bloc sans photo de cette difficulte et de ce statut, s'il y en a un. */
+    suspend fun unlogWithoutPhoto(sessionId: String, level: BlocLevel, status: BlocStatus)
 
     /**
      * Lecture ponctuelle d'un bloc.

@@ -2,6 +2,7 @@ package com.topo.core.domain
 
 import com.topo.core.domain.model.Bloc
 import com.topo.core.domain.model.BlocDetail
+import com.topo.core.domain.model.BlocLevel
 import com.topo.core.domain.model.BlocStatus
 import com.topo.core.domain.model.GradeScale
 import com.topo.core.domain.model.Hold
@@ -51,6 +52,11 @@ internal class FakeBlocRepository(
     override suspend fun deleteBloc(blocId: String) {
         blocs.value = blocs.value.filterNot { it.id == blocId }
     }
+
+    override suspend fun logWithoutPhoto(sessionId: String, level: BlocLevel, status: BlocStatus, sentAt: Long) =
+        error("inutilise")
+
+    override suspend fun unlogWithoutPhoto(sessionId: String, level: BlocLevel, status: BlocStatus) = error("inutilise")
 
     override suspend fun createBloc(
         sessionId: String,

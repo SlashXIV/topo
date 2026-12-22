@@ -7,6 +7,7 @@ import com.topo.core.data.mapper.toDomain
 import com.topo.core.data.mapper.toEntity
 import com.topo.core.domain.model.Bloc
 import com.topo.core.domain.model.BlocDetail
+import com.topo.core.domain.model.BlocLevel
 import com.topo.core.domain.model.BlocStatus
 import com.topo.core.domain.repository.BlocImageStore
 import com.topo.core.domain.repository.BlocRepository
@@ -61,6 +62,45 @@ internal class BlocRepositoryImpl @Inject constructor(
         )
         blocDao.insert(bloc.toEntity())
         return bloc.id
+    }
+
+    override suspend fun logWithoutPhoto(
+        sessionId: String,
+        level: BlocLevel,
+        status: BlocStatus,
+        sentAt: Long,
+    ) {
+        require(status.isSent) { "Un bloc sans photo ne compte que reussi : $status" }
+        val grade = level as? BlocLevel.Grade
+        val bloc = Bloc(
+            id = UUID.randomUUID().toString(),
+            sessionId = sessionId,
+            imagePath = null,
+            imageWidth = 0,
+            imageHeight = 0,
+            grade = grade?.grade,
+            gradeScale = grade?.scale,
+            colorId = (level as? BlocLevel.Color)?.colorId,
+            status = status,
+            // Un flash, c'est un essai par definition. Une reussite simple en a demande
+            // un nombre inconnu : zero dit « non compte », pas « aucun ».
+            attempts = if (status == BlocStatus.FLASHED) 1 else 0,
+            sentAt = sentAt,
+            feeling = null,
+            createdAt = System.currentTimeMillis(),
+        )
+        blocDao.insert(bloc.toEntity())
+    }
+
+    override suspend fun unlogWithoutPhoto(sessionId: String, level: BlocLevel, status: BlocStatus) {
+        val grade = level as? BlocLevel.Grade
+        blocDao.deleteLastWithoutPhoto(
+            sessionId = sessionId,
+            colorId = (level as? BlocLevel.Color)?.colorId,
+            grade = grade?.grade,
+            gradeScale = grade?.scale?.ordinal,
+            status = status.ordinal,
+        )
     }
 
     override suspend fun getBloc(blocId: String): Bloc? = blocDao.getBloc(blocId)?.toDomain()

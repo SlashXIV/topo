@@ -14,6 +14,10 @@ import androidx.room.PrimaryKey
  * `content://` externe (la permission peut etre revoquee, ce qui casserait le
  * fonctionnement hors ligne).
  *
+ * VIDE pour un bloc sans photo. Une chaine vide et non une colonne nullable : SQLite ne
+ * sait pas retirer un NOT NULL, il faudrait reconstruire la table dont dependent les
+ * prises et les mouvements. La traduction en `null` tient dans les mappers.
+ *
  * `image_width` / `image_height` sont conserves pour denormaliser les prises sans
  * decoder le bitmap : une photo de telephone en ARGB_8888 pese couramment ~48 Mo,
  * la decoder juste pour connaitre ses dimensions serait un candidat direct a

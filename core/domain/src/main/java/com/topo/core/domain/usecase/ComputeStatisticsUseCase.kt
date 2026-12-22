@@ -41,6 +41,7 @@ class ComputeStatisticsUseCase @Inject constructor() {
             sentCount = sent.size,
             flashCount = blocs.count { it.status == BlocStatus.FLASHED },
             totalAttempts = blocs.sumOf(Bloc::attempts),
+            countedSends = sent.count { it.attempts > 0 },
             // Le meilleur niveau se lit sur les blocs REUSSIS : avoir essaye un
             // 8A ne fait pas de soi un grimpeur de 8A.
             bestGrade = sent.mapNotNull { it.gradeIn(scale) }.maxByOrNull { scale.rankOf(it) ?: -1 },

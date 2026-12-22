@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.topo.core.domain.model.Hold
 import com.topo.core.domain.model.Bloc
 import com.topo.core.domain.model.AppSettings
+import com.topo.core.domain.model.BlocLevel
 import com.topo.core.domain.model.BlocStatus
 import com.topo.core.domain.model.CircuitColor
 import com.topo.core.domain.model.GradeScale
@@ -71,9 +72,11 @@ sealed interface StatusFailure {
 
 data class SessionDetailUiState(
     val session: Session? = null,
-    /** Blocs apres application du filtre — ce que la grille affiche. */
+    /** Blocs photographies apres application du filtre — ce que la grille affiche. */
     val blocs: List<Bloc> = emptyList(),
-    /** Nombre total de blocs de la seance, filtre ignore. */
+    /** Blocs comptes sans photo : resumes en une ligne, jamais dans la grille ni ses filtres. */
+    val blocsWithoutPhoto: List<Bloc> = emptyList(),
+    /** Nombre total de blocs de la seance, avec ou sans photo, filtre ignore. */
     val totalBlocs: Int = 0,
     /** Blocs reussis (flash compris) et flashs de la seance, filtre ignore : le recapitulatif. */
     val sentCount: Int = 0,
@@ -147,17 +150,19 @@ class SessionDetailViewModel @Inject constructor(
         errors,
         difficultyContext,
     ) { session, (blocs, holds), activeFilter, failures, difficulty ->
+        val (photographed, withoutPhoto) = blocs.partition { it.imagePath != null }
         SessionDetailUiState(
             session = session,
             // Le filtrage se fait ici et non en SQL : la grille d'une seance tient
             // en quelques dizaines de lignes deja chargees, et une requete par
             // filtre multiplierait les abonnements Room pour rien.
-            blocs = blocs.filter(activeFilter::matches),
+            blocs = photographed.filter(activeFilter::matches),
+            blocsWithoutPhoto = withoutPhoto,
             totalBlocs = blocs.size,
             sentCount = blocs.count { it.status.isSent },
             flashCount = blocs.count { it.status == BlocStatus.FLASHED },
             filter = activeFilter,
-            filterCounts = countByFilter(blocs),
+            filterCounts = countByFilter(photographed),
             isLoading = false,
             importError = failures.import,
             statusError = failures.status,
@@ -180,8 +185,18 @@ class SessionDetailViewModel @Inject constructor(
         savedState[FILTER_KEY] = filter.name
     }
 
-    /** Fichier image d'un bloc, pour l'affichage de la vignette. */
-    fun imageFileOf(bloc: Bloc): File = imageStore.resolve(bloc.imagePath)
+    /** Fichier image d'un bloc photographie, pour l'affichage de la vignette. */
+    fun imageFileOf(bloc: Bloc): File = imageStore.resolve(requireNotNull(bloc.imagePath))
+
+    fun logWithoutPhoto(level: BlocLevel, status: BlocStatus) {
+        val session = uiState.value.session ?: return
+        viewModelScope.launch { blocRepository.logWithoutPhoto(session.id, level, status, session.date) }
+    }
+
+    fun unlogWithoutPhoto(level: BlocLevel, status: BlocStatus) {
+        val id = sessionId.value ?: return
+        viewModelScope.launch { blocRepository.unlogWithoutPhoto(id, level, status) }
+    }
 
     /**
      * Importe une image choisie dans la galerie.

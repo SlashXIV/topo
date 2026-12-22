@@ -33,8 +33,33 @@ interface BlocDao {
     @Query("SELECT * FROM blocs WHERE id = :blocId")
     suspend fun getBloc(blocId: String): BlocEntity?
 
-    @Query("SELECT image_path FROM blocs WHERE id = :blocId")
+    /** Null aussi pour un bloc sans photo : il n'a aucun fichier a effacer. */
+    @Query("SELECT image_path FROM blocs WHERE id = :blocId AND image_path != ''")
     suspend fun getImagePath(blocId: String): String?
+
+    /**
+     * Retire le plus recent bloc sans photo de cette difficulte et de ce statut.
+     *
+     * En une seule requete : lire puis supprimer ferait viser deux fois le meme bloc
+     * par deux appuis rapides. `IS` et non `=`, qui n'est jamais vrai avec NULL.
+     */
+    @Query(
+        """
+        DELETE FROM blocs WHERE id = (
+            SELECT id FROM blocs
+            WHERE session_id = :sessionId AND image_path = '' AND status = :status
+                AND color_id IS :colorId AND grade IS :grade AND grade_scale IS :gradeScale
+            ORDER BY created_at DESC LIMIT 1
+        )
+        """,
+    )
+    suspend fun deleteLastWithoutPhoto(
+        sessionId: String,
+        colorId: String?,
+        grade: String?,
+        gradeScale: Int?,
+        status: Int,
+    )
 
     @Insert
     suspend fun insert(bloc: BlocEntity)

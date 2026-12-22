@@ -77,7 +77,7 @@ class ReliefViewModel @Inject internal constructor(
             // Instantane du bloc a l'ouverture : la vue 3D se regarde, elle n'edite rien.
             val detail = blocRepository.observeBlocDetail(blocId).filterNotNull().first()
             val color = detail.bloc.colorId?.let { id -> circuitColorRepository.getColors().firstOrNull { it.id == id } }
-            val file = imageStore.resolve(detail.bloc.imagePath)
+            val file = detail.bloc.imagePath?.let(imageStore::resolve) ?: return@runCatching ReliefUiState.Failed
             val zone = detail.bloc.detectionZone
             val relief = reliefEstimator.estimate(file, zone) ?: return@runCatching ReliefUiState.Unavailable
             val texture = textureLoader.load(file, zone) ?: return@runCatching ReliefUiState.Failed

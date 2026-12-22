@@ -107,7 +107,7 @@ class AnnotatorViewModel @Inject constructor(
     ) { detail, editor, colors, settings ->
         editor.copy(
             blocDetail = detail,
-            imageFile = detail?.let { imageStore.resolve(it.bloc.imagePath) },
+            imageFile = detail?.bloc?.imagePath?.let(imageStore::resolve),
             circuitColor = detail?.bloc?.colorId?.let { id -> colors.firstOrNull { it.id == id } },
             circuit = colors,
             settings = settings,
@@ -136,7 +136,7 @@ class AnnotatorViewModel @Inject constructor(
         if (reliefEstimator.isAvailable) {
             viewModelScope.launch {
                 blocDetail
-                    .map { it?.bloc?.let { bloc -> bloc.imagePath to bloc.detectionZone } }
+                    .map { it?.bloc?.let { bloc -> bloc.imagePath?.let { path -> path to bloc.detectionZone } } }
                     .filterNotNull()
                     .distinctUntilChanged()
                     .collect { (path, zone) -> reliefEstimator.prepare(imageStore.resolve(path), zone) }
