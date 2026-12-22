@@ -45,6 +45,21 @@
     <string name="annotator_undo_last_movement">Annuler le dernier mouvement</string>
     <string name="annotator_clear_holds">Effacer les prises</string>
     <string name="annotator_clear_beta">Effacer le beta</string>
+    <string name="annotator_clear_holds_title">Effacer les prises ?</string>
+    <string name="annotator_clear_beta_title">Effacer le beta ?</string>
+    <string name="annotator_clear_confirm">Effacer</string>
+    <plurals name="annotator_clear_holds_message">
+        <item quantity="one">%d prise sera effacée. Cette action est irréversible.</item>
+        <item quantity="other">%d prises seront effacées. Cette action est irréversible.</item>
+    </plurals>
+    <plurals name="annotator_clear_holds_and_beta_message">
+        <item quantity="one">%d prise sera effacée, et tout le beta avec elle. Cette action est irréversible.</item>
+        <item quantity="other">%d prises seront effacées, et tout le beta avec elles. Cette action est irréversible.</item>
+    </plurals>
+    <plurals name="annotator_clear_beta_message">
+        <item quantity="one">%d mouvement sera effacé. Les prises restent en place. Cette action est irréversible.</item>
+        <item quantity="other">%d mouvements seront effacés. Les prises restent en place. Cette action est irréversible.</item>
+    </plurals>
 
     <!-- Compte rendu de detection -->
     <string name="annotator_detect_failed">Détection impossible sur cette photo</string>

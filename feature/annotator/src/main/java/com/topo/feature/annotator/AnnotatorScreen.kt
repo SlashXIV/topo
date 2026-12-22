@@ -4,6 +4,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import com.topo.core.domain.model.Bloc
 import com.topo.core.domain.model.CircuitColor
 import com.topo.core.domain.model.AppSettings
+import com.topo.core.ui.component.ConfirmDialog
 import com.topo.core.ui.component.DifficultyPickers
 import com.topo.core.ui.R as CoreR
 import android.content.res.Resources
@@ -69,6 +70,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -179,6 +181,7 @@ fun AnnotatorScreen(
     val snackbarState = remember { TopoSnackbarState() }
     var isExporting by remember { mutableStateOf(false) }
     var isDetecting by remember { mutableStateOf(false) }
+    var confirmClear by remember { mutableStateOf(false) }
 
     val share: () -> Unit = {
         scope.launch {
@@ -344,10 +347,7 @@ fun AnnotatorScreen(
                         AnnotationMode.ADD_HOLD -> viewModel::undoLastHold
                         else -> viewModel::undoLastMovement
                     },
-                    onClear = when (uiState.mode) {
-                        AnnotationMode.ADD_HOLD -> viewModel::clearHolds
-                        else -> viewModel::clearBeta
-                    },
+                    onClear = { confirmClear = true },
                     isDetecting = isDetecting,
                     compact = compactConsole,
                     maxPanelHeight = maxPanelHeight,
@@ -384,8 +384,46 @@ fun AnnotatorScreen(
                 )
             }
         }
+        if (confirmClear) {
+            ClearDialog(
+                mode = uiState.mode,
+                holdCount = detail?.holds?.size ?: 0,
+                movementCount = movementCount,
+                onConfirm = {
+                    confirmClear = false
+                    if (uiState.mode == AnnotationMode.ADD_HOLD) viewModel.clearHolds() else viewModel.clearBeta()
+                },
+                onDismiss = { confirmClear = false },
+            )
+        }
         TopoSnackbarHost(snackbarState, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 48.dp))
     }
+}
+
+/**
+ * Tout effacer ne s'annule pas, et le bouton est voisin de « Annuler la derniere
+ * prise ». Effacer les prises emporte aussi le beta, par cascade : le message le dit.
+ */
+@Composable
+private fun ClearDialog(
+    mode: AnnotationMode,
+    holdCount: Int,
+    movementCount: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val clearsHolds = mode == AnnotationMode.ADD_HOLD
+    ConfirmDialog(
+        title = stringResource(if (clearsHolds) R.string.annotator_clear_holds_title else R.string.annotator_clear_beta_title),
+        message = when {
+            !clearsHolds -> pluralStringResource(R.plurals.annotator_clear_beta_message, movementCount, movementCount)
+            movementCount == 0 -> pluralStringResource(R.plurals.annotator_clear_holds_message, holdCount, holdCount)
+            else -> pluralStringResource(R.plurals.annotator_clear_holds_and_beta_message, holdCount, holdCount)
+        },
+        confirmLabel = stringResource(R.string.annotator_clear_confirm),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+    )
 }
 
 private val COMPACT_HEIGHT = 700.dp
