@@ -2,6 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!--
+        Hors ligne par construction. ONNX Runtime declare ces deux permissions, dont rien ici
+        ne se sert : les modeles sont dans l'APK et l'inference est locale.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+
     <application
         android:name=".TopoApplication"
         android:allowBackup="false"
