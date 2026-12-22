@@ -41,12 +41,13 @@ séance après séance. Tout reste dans ton téléphone, sans réseau.
 - Pose les prises au doigt, ou laisse la détection les proposer en une soixantaine de millisecondes, sans réseau. Un appui retire une prise en trop.
 - Garde une couleur : touche une prise de ton bloc et seules les prises de sa couleur restent.
 - Trace ton beta en glissant d'une prise à l'autre, main ou pied : le trait s'aimante aux prises et chaque mouvement est numéroté, comme sur un topo.
+- Compte tes blocs faciles sans photo : un appui par bloc réussi, flash ou non.
 - Rejoue la séquence mouvement par mouvement, à la vitesse que tu veux.
 
 **Après la séance**
-- Note la couleur du circuit et ta cotation, tes essais, ton ressenti et ton statut : projet, en travail, flash, réussi.
+- Note la couleur du circuit ou le niveau Climb Up de 1 à 9, ta cotation française ou V, tes essais, ton ressenti et ton statut : projet, en travail, flash, réussi.
 - Range le circuit de ta salle dans son ordre, du plus facile au plus dur.
-- Suis ta progression : blocs, réussites, flashs, essais par réussite, et barres par couleur et par cotation.
+- Suis ta progression : blocs, réussites, flashs, essais par réussite, évolution par mois, et barres par couleur et par cotation.
 - Partage ton beta en image, ou regarde le bloc en relief 3D.
 
 **Pour tout le monde**

@@ -60,9 +60,10 @@ explicitement dans le journal des decisions.
 | **S14** | Halos a la couleur de difficulte, zone du bloc, vignettes cadrees | Valide sur les blocs de Villenave ; test de couleur des halos, migration v4 -> v5 |
 | **S15** | Vitrine : demo 3D du portfolio, scan de detection, vue 3D dans l'app | Scan : **0,8 %** de trames saccadees a 120 Hz ; relief INT8 **~400 ms**, correlation >= 0,997 avec FP32 ; 1re trame 3D **17-39 ms** apres la scene |
 | **S17** | Direction artistique « le topo papier » : systeme maison sans Material, icone, moments | `material3` absent du classpath de release ; `PaletteContrastTest` (WCAG et daltonisme) ; 0 avertissement lint nouveau ; police 200 % et theme sombre verifies sur emulateur |
+| **S18** | Niveaux Climb Up, blocs sans photo, progression par mois | Mise a jour d'une base reelle sans migration ; tests de regression sur le circuit, verifies rouges avant correction |
 | **Poids** | APK release allege | **115,6 -> 57,2 Mo** : x86_64 retire de la publication, ONNX Runtime reduit a nos operateurs (33,0 -> 15,5 Mo) a latence egale |
 
-190 tests : 73 instrumentes, 117 unitaires JVM.
+208 tests : 80 instrumentes, 128 unitaires JVM.
 
 **L'application est complete et hors ligne.** Seance -> photo -> cadre du bloc -> detection des
 prises -> tri par couleur -> beta -> rejeu, partage en image et vue en relief : tout fonctionne
@@ -693,6 +694,36 @@ feuille et clavier a revalider sur l'appareil.
 
 ---
 
+### S18 — Niveaux Climb Up et blocs sans photo *(livre, validation appareil a faire)*
+
+**Constat.** Climb Up remplace ses couleurs par des niveaux de 1 a 9. Et seuls les projets
+etaient notes : photographier chaque bloc facile decourageait de les enregistrer, donc les
+statistiques ne voyaient que le haut du niveau.
+
+**Livre.**
+- Echelle « Climb Up » (1 a 9) au choix dans les reglages. Meilleure cotation et barres ne
+  portent que sur l'echelle choisie. L'etape de difficulte apres la photo suit le reglage
+  « Difficulte affichee ».
+- Feuille « Sans photo » dans une seance : un compteur par couleur ou par niveau, flash ou
+  reussi. Une ligne les resume en tete de seance ; ils n'entrent ni dans la grille ni dans ses
+  filtres.
+- Progression par mois : reussites et niveau le plus dur des six derniers mois.
+
+**Audit : defauts trouves et corriges.**
+- **Perte de donnees.** Deplacer ou supprimer une couleur du circuit effacait la couleur de TOUS
+  les blocs : la table etait videe puis reecrite, et la cle etrangere en `ON DELETE SET NULL` se
+  declenchait au passage.
+- Une installation neuve n'avait aucun circuit : seule la migration v2 -> v3 l'amorcait.
+- Photo importee avec une rotation EXIF : dimensions inversees, prises detectees a cote.
+- Notes de seance saisies mais jamais affichees ; effacement des prises et du beta sans
+  confirmation ; essais par reussite tires vers le bas par les reussites sans essai compte.
+
+**Reste.** Aucune sauvegarde du carnet n'existe (`allowBackup=false`, pas d'export) : c'est la
+prochaine priorite. Camera refusee deux fois : le bouton d'autorisation ne fait plus rien, il
+devrait ouvrir les reglages Android.
+
+---
+
 ## Journal des decisions
 
 Choix tranches, avec leur raison. Les quatre premiers **corrigent** les specifications initiales.
@@ -752,6 +783,10 @@ Choix tranches, avec leur raison. Les quatre premiers **corrigent** les specific
 | Pupitre compact sous 700 dp de haut ou a 150 % de police | La photo est le contenu de l'annotateur : a 568 dp, le pupitre complet ne lui laissait que 140 dp. Les panneaux sont plafonnes a 30 % et defilent, les actions secondaires deviennent des icones nommees pour TalkBack. |
 | Cesure plutot que reduction du corps pour les libelles serres | Mesurer le texte dans `BoxWithConstraints` faisait planter les cases sous `IntrinsicSize.Min` (sous-composition sans mesure intrinseque). La cesure francaise coupe a la syllabe sans rien mesurer. |
 | Application verrouillee en portrait | En paysage, la photo de l'annotateur tombait a 70 dp sous son pupitre. Un pupitre lateral couterait une seconde mise en page de l'ecran le plus riche pour un usage que personne ne demande au pied du mur. Android 16 ignore le verrou au-dela de 600 dp de large : tablettes et pliants restent a traiter le jour ou ils seront vises. |
+| Niveaux Climb Up en echelle de cotation, pas en circuit | Un niveau est un nombre ordonne connu d'avance, comme une cotation ; le circuit reste la pour les salles a couleurs. Aucune correspondance couleur-niveau : la salle n'en publie pas, et en inventer une fausserait l'historique. |
+| Bloc sans photo = une ligne de `blocs`, chemin d'image vide | Tous les compteurs suivent sans une ligne de plus. Une table de compteurs aurait oblige a fusionner deux sources partout ; une colonne nullable, a reconstruire la table dont dependent prises et mouvements. |
+| Bloc sans photo date de sa seance, pas de sa saisie | Completer une vieille seance ajoutait ses blocs au mois en cours. |
+| Rangs du circuit mis a jour sur place | Une action `ON DELETE` part a l'instruction, pas au commit : vider puis reinserer dans une transaction perd quand meme les references. |
 | Kotlin integre d'AGP 9 | AGP 9 refuse le plugin autonome `org.jetbrains.kotlin.android` avec son nouveau DSL. Effet de bord favorable : `jvmTarget` suit `compileOptions`, une valeur de moins a maintenir. |
 
 ---
