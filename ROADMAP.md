@@ -60,10 +60,10 @@ explicitement dans le journal des decisions.
 | **S14** | Halos a la couleur de difficulte, zone du bloc, vignettes cadrees | Valide sur les blocs de Villenave ; test de couleur des halos, migration v4 -> v5 |
 | **S15** | Vitrine : demo 3D du portfolio, scan de detection, vue 3D dans l'app | Scan : **0,8 %** de trames saccadees a 120 Hz ; relief INT8 **~400 ms**, correlation >= 0,997 avec FP32 ; 1re trame 3D **17-39 ms** apres la scene |
 | **S17** | Direction artistique « le topo papier » : systeme maison sans Material, icone, moments | `material3` absent du classpath de release ; `PaletteContrastTest` (WCAG et daltonisme) ; 0 avertissement lint nouveau ; police 200 % et theme sombre verifies sur emulateur |
-| **S18** | Niveaux Climb Up, blocs sans photo, progression par mois | Mise a jour d'une base reelle sans migration ; tests de regression sur le circuit, verifies rouges avant correction |
+| **S18** | Niveaux Climb Up, blocs sans photo, progression par mois, sauvegarde | Mise a jour d'une base reelle sans migration ; tests de regression sur le circuit, verifies rouges avant correction ; carnet reel exporte, seance supprimee, puis restaure a l'identique (6 tables, 9 photos) |
 | **Poids** | APK release allege | **115,6 -> 57,2 Mo** : x86_64 retire de la publication, ONNX Runtime reduit a nos operateurs (33,0 -> 15,5 Mo) a latence egale |
 
-208 tests : 80 instrumentes, 128 unitaires JVM.
+213 tests : 85 instrumentes, 128 unitaires JVM.
 
 **L'application est complete et hors ligne.** Seance -> photo -> cadre du bloc -> detection des
 prises -> tri par couleur -> beta -> rejeu, partage en image et vue en relief : tout fonctionne
@@ -694,7 +694,7 @@ feuille et clavier a revalider sur l'appareil.
 
 ---
 
-### S18 — Niveaux Climb Up et blocs sans photo *(livre, validation appareil a faire)*
+### S18 — Niveaux Climb Up, blocs sans photo et sauvegarde *(livre, validation appareil a faire)*
 
 **Constat.** Climb Up remplace ses couleurs par des niveaux de 1 a 9. Et seuls les projets
 etaient notes : photographier chaque bloc facile decourageait de les enregistrer, donc les
@@ -708,6 +708,9 @@ statistiques ne voyaient que le haut du niveau.
   reussi. Une ligne les resume en tete de seance ; ils n'entrent ni dans la grille ni dans ses
   filtres.
 - Progression par mois : reussites et niveau le plus dur des six derniers mois.
+- Sauvegarde : exporter et importer tout le carnet, photos et reglages compris, dans un fichier
+  .zip choisi par le selecteur du systeme. L'import annonce la date et le contenu avant de
+  remplacer quoi que ce soit, et un fichier coupe, etranger ou trop recent ne change rien.
 
 **Audit : defauts trouves et corriges.**
 - **Perte de donnees.** Deplacer ou supprimer une couleur du circuit effacait la couleur de TOUS
@@ -717,10 +720,14 @@ statistiques ne voyaient que le haut du niveau.
 - Photo importee avec une rotation EXIF : dimensions inversees, prises detectees a cote.
 - Notes de seance saisies mais jamais affichees ; effacement des prises et du beta sans
   confirmation ; essais par reussite tires vers le bas par les reussites sans essai compte.
+- Permissions INTERNET et ACCESS_NETWORK_STATE declarees par ONNX Runtime et heritees sans que
+  rien ne s'en serve : retirees du manifeste fusionne. Detection et relief verifies sans elles.
+- Camera refusee deux fois : le bouton d'autorisation ne faisait plus rien ; il ouvre desormais
+  les reglages Android, et l'ecran reprend au retour.
+- Un bouton au trait perdait son cadre en redevenant actif.
 
-**Reste.** Aucune sauvegarde du carnet n'existe (`allowBackup=false`, pas d'export) : c'est la
-prochaine priorite. Camera refusee deux fois : le bouton d'autorisation ne fait plus rien, il
-devrait ouvrir les reglages Android.
+**Reste.** Validation sur le Xiaomi. Refaire les captures du README, qui montrent l'ancienne barre
+du bas de la seance.
 
 ---
 
@@ -786,6 +793,9 @@ Choix tranches, avec leur raison. Les quatre premiers **corrigent** les specific
 | Niveaux Climb Up en echelle de cotation, pas en circuit | Un niveau est un nombre ordonne connu d'avance, comme une cotation ; le circuit reste la pour les salles a couleurs. Aucune correspondance couleur-niveau : la salle n'en publie pas, et en inventer une fausserait l'historique. |
 | Bloc sans photo = une ligne de `blocs`, chemin d'image vide | Tous les compteurs suivent sans une ligne de plus. Une table de compteurs aurait oblige a fusionner deux sources partout ; une colonne nullable, a reconstruire la table dont dependent prises et mouvements. |
 | Bloc sans photo date de sa seance, pas de sa saisie | Completer une vieille seance ajoutait ses blocs au mois en cours. |
+| Sauvegarde : une vraie base Topo dans l'archive, pas un JSON | Une sauvegarde ancienne passe par les memes migrations que l'application : aucun second format a maintenir. Room la relit dans un fichier a part, et la base ouverte est remplacee ligne a ligne en une transaction, sans jamais etre fermee sous les ecrans. |
+| Marqueur de fin dans l'archive | Lue en flux, une archive coupee entre deux photos semble complete. Sans marqueur, l'import passerait et perdrait des photos en silence. |
+| Import qui remplace, sans fusion | Meme regle que les autres applis de l'auteur. Fusionner deux carnets demanderait de trancher bloc par bloc pour un besoin que personne n'a exprime. |
 | Rangs du circuit mis a jour sur place | Une action `ON DELETE` part a l'instruction, pas au commit : vider puis reinserer dans une transaction perd quand meme les references. |
 | Kotlin integre d'AGP 9 | AGP 9 refuse le plugin autonome `org.jetbrains.kotlin.android` avec son nouveau DSL. Effet de bord favorable : `jvmTarget` suit `compileOptions`, une valeur de moins a maintenir. |
 

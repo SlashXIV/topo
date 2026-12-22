@@ -48,6 +48,7 @@ séance après séance. Tout reste dans ton téléphone, sans réseau.
 - Note la couleur du circuit ou le niveau Climb Up de 1 à 9, ta cotation française ou V, tes essais, ton ressenti et ton statut : projet, en travail, flash, réussi.
 - Range le circuit de ta salle dans son ordre, du plus facile au plus dur.
 - Suis ta progression : blocs, réussites, flashs, essais par réussite, évolution par mois, et barres par couleur et par cotation.
+- Sauvegarde tout le carnet dans un fichier, photos comprises, et restaure-le sur un autre téléphone.
 - Partage ton beta en image, ou regarde le bloc en relief 3D.
 
 **Pour tout le monde**
@@ -64,7 +65,7 @@ sans perdre tes séances.
 ## Vie privée
 
 - Aucun compte, aucune publicité, aucun traceur.
-- Aucune requête réseau : la détection des prises et le relief tournent sur ton téléphone.
+- Aucune requête réseau : la détection des prises et le relief tournent sur ton téléphone, et l’app n’a pas la permission Internet.
 - Tes photos sont copiées dans le stockage privé de l'appli. L'import passe par le sélecteur du système : Topo ne voit que la photo choisie, jamais ta galerie.
 
 ## Compiler
