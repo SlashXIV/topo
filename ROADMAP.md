@@ -63,7 +63,7 @@ explicitement dans le journal des decisions.
 | **S18** | Niveaux Climb Up, blocs sans photo, progression par mois, sauvegarde | Mise a jour d'une base reelle sans migration ; tests de regression sur le circuit, verifies rouges avant correction ; carnet reel exporte, seance supprimee, puis restaure a l'identique (6 tables, 9 photos) |
 | **Poids** | APK release allege | **115,6 -> 57,2 Mo** : x86_64 retire de la publication, ONNX Runtime reduit a nos operateurs (33,0 -> 15,5 Mo) a latence egale |
 
-218 tests : 85 instrumentes, 133 unitaires JVM.
+219 tests : 86 instrumentes, 133 unitaires JVM.
 
 **L'application est complete et hors ligne.** Seance -> photo -> cadre du bloc -> detection des
 prises -> tri par couleur -> beta -> rejeu, partage en image et vue en relief : tout fonctionne
