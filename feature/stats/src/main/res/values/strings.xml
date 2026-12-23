@@ -23,8 +23,8 @@
         <item quantity="other">%1$s : %2$d blocs réussis</item>
     </plurals>
     <plurals name="stats_month_description_best">
-        <item quantity="one">%1$s : %2$d bloc réussi, meilleur niveau %3$s</item>
-        <item quantity="other">%1$s : %2$d blocs réussis, meilleur niveau %3$s</item>
+        <item quantity="one">%1$s : %2$d bloc réussi, jusqu’à %3$s</item>
+        <item quantity="other">%1$s : %2$d blocs réussis, jusqu’à %3$s</item>
     </plurals>
 
     <string name="stats_by_color_title">Par couleur de circuit</string>
