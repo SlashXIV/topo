@@ -61,7 +61,7 @@ explicitement dans le journal des decisions.
 | **S15** | Vitrine : demo 3D du portfolio, scan de detection, vue 3D dans l'app | Scan : **0,8 %** de trames saccadees a 120 Hz ; relief INT8 **~400 ms**, correlation >= 0,997 avec FP32 ; 1re trame 3D **17-39 ms** apres la scene |
 | **S17** | Direction artistique « le topo papier » : systeme maison sans Material, icone, moments | `material3` absent du classpath de release ; `PaletteContrastTest` (WCAG et daltonisme) ; 0 avertissement lint nouveau ; police 200 % et theme sombre verifies sur emulateur |
 | **S18** | Niveaux Climb Up, blocs sans photo, progression par mois, sauvegarde | Mise a jour d'une base reelle sans migration ; tests de regression sur le circuit, verifies rouges avant correction ; carnet reel exporte, seance supprimee, puis restaure a l'identique (6 tables, 9 photos) |
-| **Poids** | APK release allege | **115,6 -> 57,2 Mo** : x86_64 retire de la publication, ONNX Runtime reduit a nos operateurs (33,0 -> 15,5 Mo) a latence egale |
+| **Poids** | APK release allege | **115,6 -> 57,2 Mo** : x86_64 retire de la publication, ONNX Runtime reduit a nos operateurs (33,0 -> 15,5 Mo) a latence egale ; puis 57,5 -> **52,2 Mo**, poids du modele de prises stockes en FP16 |
 
 219 tests : 86 instrumentes, 133 unitaires JVM.
 
@@ -515,6 +515,17 @@ Les commentaires et la documentation du code restent hors perimetre.
   ONNX, XNNPACK, MLAS) ; une build minimale au format ORT le reduirait encore, au prix d'une
   conversion des modeles.
 
+**Audit des modeles (2026-12-23).** APK 57,5 -> **52,2 Mo** : les poids de `holds.onnx` sont
+stockes en FP16 (`ml/compact.py`, 10,6 -> 5,4 Mo) et ramenes en FP32 au chargement.
+- Precision identique sur les 148 images de test, exports ONNX compares sur PC : mAP50 0,8803
+  contre 0,8802 en FP32. Le graphe optimise par ONNX Runtime a les memes 289 noeuds, sans Cast.
+- Le runtime reduit charge le modele sans etre recompile (8 tests sur emulateur).
+- Latence egale sur le Xiaomi, en release, dans l'application, meme photo, six detections :
+  inference mediane 93,4 ms contre 92,8 en FP32, et 26 prises dans les deux cas. Les 58 ms de S11
+  venaient du test isole ; dans l'application la meme inference en prend une trentaine de plus,
+  cause non cherchee (l'animation du scan tourne en meme temps).
+- Architectures gardees : YOLO11n et Depth Anything V2 Small. Alternatives au journal des decisions.
+
 **Publication (2026-09-30).** Identifiant definitif `com.gabrielifrim.topo`, version 1.0.0.
 Cle d'envoi RSA 4096 (PKCS12, valable jusqu'en 2054) hors du depot, sauvegardee dans le coffre
 de l'auteur ; Gradle signe le release quand `topo.signing.*` est defini dans
@@ -760,6 +771,9 @@ Choix tranches, avec leur raison. Les quatre premiers **corrigent** les specific
 | Etats a moitie faits non restaures apres terminaison | Retrouver la pipette ou le cadrage actifs a froid ferait qu'un appui ne fasse pas ce que l'ecran laisse croire. |
 | Build de publication refuse sans modele | Le modele est hors git : sans verrou, un clone produirait en silence une application privee de detection. |
 | Modele FP32 plutot qu'INT8 | Mesure sur le Xiaomi : l'INT8 est a la fois plus lent (97 ms contre 61) et moins precis (mAP50 0,819 contre 0,879), ONNX Runtime ne confiant pas ses noeuds de quantification a XNNPACK. |
+| Poids stockes en FP16, calcul en FP32 | Le fichier est divise par deux et ONNX Runtime replie la conversion au chargement, avant de confier les noeuds a XNNPACK : ni precision ni noyaux perdus, contrairement a un graphe execute en FP16. |
+| YOLO11n garde face a YOLO26n | Moins de 1 Mo et quelques millisecondes a gagner sur 58, pour un gain de precision qui ne se retrouve pas toujours apres reentrainement. A revoir a la sortie de YOLO27. |
+| Depth Anything V2 Small garde face a YOLO26n-depth | Environ 15 Mo de moins sur le papier, mais une precision publiee nettement plus basse, alors que le relief des prises est deja a la limite (S16). Non essaye. |
 | Detection qui propose sans rien remplacer | Une prise posee a la main peut porter des mouvements : la remplacer emporterait le beta. Les propositions se corrigent avec le geste deja connu. |
 | Seuil de proposition a 0,5, au-dessus de celui du moteur | Mesure sur une photo reelle : sous 0,5, le corps d'un grimpeur et des taches sur le mur. Trente fausses prises a retirer rendraient la detection plus lente que la pose manuelle. |
 | Correction manuelle des erreurs de detection, pas de modele plus gros | Valide sur le terrain : quelques prises en trop ou manquantes se corrigent au doigt, avec le geste deja connu. Un modele plus lourd couterait en latence et en poids d'APK pour un gain que l'utilisateur ne demande pas. |

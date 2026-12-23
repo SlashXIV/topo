@@ -18,10 +18,9 @@ import kotlinx.coroutines.withContext
  * [HoldDetector] de l'application : le moteur natif, alimente par le modele
  * embarque dans les assets s'il existe.
  *
- * AUCUN modele n'est embarque aujourd'hui. Le detecteur reste alors non pret et
- * [detect] retourne une liste vide : c'est le chemin nominal du MVP, ou
- * l'utilisateur pose ses prises a la main. Deposer un modele sous [MODEL_ASSET]
- * suffit a activer la detection, sans toucher a aucune autre couche.
+ * Le modele est hors git : dans un clone sans [MODEL_ASSET], le detecteur reste non
+ * pret, [detect] retourne une liste vide et l'utilisateur pose ses prises a la main.
+ * Y deposer un modele suffit a activer la detection, sans toucher a aucune autre couche.
  *
  * Le modele est charge a la PREMIERE detection, pas a la creation : Hilt
  * construit ce singleton au demarrage de l'ecran qui l'injecte, et plusieurs

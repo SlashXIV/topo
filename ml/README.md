@@ -1,20 +1,20 @@
 # Workstream ML (hors build Gradle)
 
-Ce dossier accueillera la chaine Python produisant `yolov11n_climbing.onnx`.
+Ce dossier contient la chaine Python produisant les modeles embarques par `:vision`.
 Il est volontairement **hors du build Gradle** : le cycle de vie d'un modele
 (dataset, entrainement, evaluation) n'a rien a voir avec celui d'une application.
 
 ## Etat actuel
 
-Aucun modele. C'est assume : l'application est concue pour etre complete sans lui.
-L'ajout manuel des prises est le chemin nominal du MVP ; la detection automatique
-se branchera derriere l'interface `HoldDetector` de `:core:domain` sans qu'aucune
-couche superieure ne change.
+Deux modeles embarques : `holds.onnx`, YOLO11n affine ici (prises et volumes, 5,4 Mo), et
+`depth.onnx`, Depth Anything V2 Small tel que publie (relief, 27 Mo). L'application reste
+complete sans eux : l'ajout manuel des prises est le chemin nominal, la detection le pre-remplit
+derriere l'interface `HoldDetector` de `:core:domain`.
 
 ## Modele de substitution
 
-En attendant, `export_placeholder.py` exporte un YOLO nano generique (COCO) au meme format de
-sortie que le futur modele, et calcule la reference des tests instrumentes de `:vision` par un
+Pour les tests, `export_placeholder.py` exporte un YOLO nano generique (COCO) au meme format de
+sortie que le modele de prises, et calcule la reference des tests instrumentes de `:vision` par un
 miroir NumPy du code natif. Sous licence AGPL-3.0 : il reste dans les ressources de test, hors
 git, et n'entre jamais dans l'APK livre.
 
@@ -29,11 +29,13 @@ ml/.venv/Scripts/python ml/export_placeholder.py
 ```bash
 export ROBOFLOW_API_KEY=...          # compte gratuit Roboflow ; jamais dans un fichier
 ml/.venv/Scripts/python ml/fetch_datasets.py   # telecharge et fusionne en une classe
-ml/.venv/Scripts/python ml/train.py            # GPU, evaluation sur test, export FP32 + INT8
+ml/.venv/Scripts/python ml/train.py            # GPU, evaluation sur test, export FP32, FP16 stocke et INT8
 ```
 
-Le modele produit n'est pas versionne (`*.onnx`) : il se copie a la main dans
-`vision/src/main/assets/models/holds.onnx` apres lecture des metriques. Un build de publication
+Le modele produit n'est pas versionne (`*.onnx`) : `holds_fp16.onnx` se copie a la main dans
+`vision/src/main/assets/models/holds.onnx` apres lecture des metriques. C'est le modele FP32 dont
+les poids sont stockes en FP16 (`compact.py`), deux fois plus leger : ONNX Runtime les ramene en
+FP32 au chargement, le calcul ne change pas. Un build de publication
 **refuse de se construire** sans lui, pour ne jamais livrer une application privee de detection
 sans le savoir ; `-Ptopo.allowMissingModel=true` leve le verrou en connaissance de cause.
 
@@ -98,8 +100,8 @@ Relire l'image `_controle.jpg` produite (contours + profondeur) avant toute publ
 
 1. Dataset de prises d'escalade annotees (boites englobantes).
 2. Fine-tuning d'un YOLO nano.
-3. Elagage (channel pruning) + quantification post-entrainement en INT8.
-4. Export ONNX (opset fige), cible ~5 Mo.
+3. Export ONNX (opset fige).
+4. Poids stockes en FP16, cible ~5 Mo. L'INT8, mesure plus lent et moins precis, est ecarte.
 5. Validation mAP50 avant integration.
 
 ## Critere d'integration
