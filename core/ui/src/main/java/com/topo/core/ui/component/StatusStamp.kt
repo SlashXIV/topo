@@ -12,11 +12,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import com.topo.core.ui.motion.LocalMotionLevel
 import com.topo.core.ui.motion.Motion
 import com.topo.core.ui.theme.TopoTheme
 import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * Statut imprime comme un tampon : cadre et capitales de la couleur du statut,
@@ -51,8 +55,10 @@ fun StatusStamp(
     val type = if (large) TopoTheme.type.posterSmall else TopoTheme.type.cote
     Box(
         modifier
+            // Une feuille qui defile rogne ce qui depasse d'elle : le coin de « En travail ».
+            .then(if (large) Modifier.reserveRotation(LARGE_TILT) else Modifier)
             .graphicsLayer {
-                rotationZ = if (large) -9f else -4f
+                rotationZ = if (large) LARGE_TILT else -4f
                 scaleX = scale.value
                 scaleY = scale.value
                 this.alpha = alpha.value
@@ -63,3 +69,12 @@ fun StatusStamp(
         UppercaseText(text, style = if (large) type else type.copy(fontSize = type.fontSize * 0.85f), color = color)
     }
 }
+
+/** Ajoute la hauteur que prennent les coins une fois tournes : une rotation ne change pas la mesure. */
+private fun Modifier.reserveRotation(degrees: Float): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val extra = (placeable.width * sin(Math.toRadians(abs(degrees).toDouble()))).roundToInt()
+    layout(placeable.width, placeable.height + extra) { placeable.place(0, extra / 2) }
+}
+
+private const val LARGE_TILT = -9f

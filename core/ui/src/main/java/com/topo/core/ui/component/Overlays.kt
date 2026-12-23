@@ -45,6 +45,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -149,6 +150,8 @@ fun TopoSheet(
                     .fillMaxSize()
                     .graphicsLayer { alpha = progress }
                     .background(colors.scrim)
+                    // Muet pour TalkBack : la feuille porte deja l'action « fermer ».
+                    .clearAndSetSemantics { }
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = close),
             )
             Column(
