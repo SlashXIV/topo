@@ -113,6 +113,7 @@
     <!-- Difficulte du bloc : couleur du circuit puis cotation, par exemple « Bleu · 6B ». -->
     <string name="annotator_title_color_grade">%1$s · %2$s</string>
     <string name="annotator_difficulty_title">Difficulté du bloc</string>
+    <string name="annotator_difficulty_hint_level">Le chiffre de son étiquette de départ : les prises du bloc prendront le halo de sa couleur.</string>
     <string name="annotator_difficulty_hint">La couleur de ses flèches de départ : les prises du bloc en prendront le halo.</string>
     <string name="annotator_difficulty_skip">Passer</string>
     <string name="annotator_difficulty_continue">Continuer</string>

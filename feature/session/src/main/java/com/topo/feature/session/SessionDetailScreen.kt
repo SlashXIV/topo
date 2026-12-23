@@ -36,6 +36,7 @@ import com.topo.core.ui.component.TopoSnackbarHost
 import com.topo.core.ui.component.TopoSnackbarState
 import com.topo.core.ui.component.TopoText
 import com.topo.core.ui.motion.rememberHaptics
+import com.topo.core.ui.text.gradeLabel
 import com.topo.core.ui.theme.TopoTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -67,7 +68,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.Color
 import com.topo.core.domain.model.Bloc
-import com.topo.core.domain.model.DifficultyDisplay
+import com.topo.core.domain.model.GradeScale
 import com.topo.core.ui.component.BlocThumbnail
 import com.topo.core.ui.component.ConfirmDialog
 import com.topo.core.ui.component.EmptyState
@@ -236,7 +237,7 @@ fun SessionDetailScreen(
                         // composant partage n'a pas a connaitre les reglages ni
                         // le circuit.
                         val color = bloc.colorId
-                            ?.takeIf { uiState.settings.difficultyDisplay == DifficultyDisplay.COLOR }
+                            ?.takeIf { uiState.settings.showsColor }
                             ?.let { id -> uiState.circuit.firstOrNull { it.id == id } }
                         BlocThumbnail(
                             imageFile = viewModel.imageFileOf(bloc),
@@ -245,7 +246,8 @@ fun SessionDetailScreen(
                             aspectRatio = bloc.aspectRatio,
                             grade = bloc.grade,
                             circuitColor = color?.let { Color(it.argb) },
-                            circuitName = color?.name,
+                            // « Niveau 5 » plutot que « Violet » : le chiffre en dit plus.
+                            circuitName = bloc.gradeIn(GradeScale.CLIMB_UP)?.let { gradeLabel(it, GradeScale.CLIMB_UP) } ?: color?.name,
                             statusLabel = stringResource(bloc.status.labelRes),
                             statusColor = TopoTheme.colors.status(bloc.status),
                             attempts = bloc.attempts,

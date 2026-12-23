@@ -12,6 +12,7 @@ import com.topo.core.domain.model.AppSettings
 import com.topo.core.domain.model.Bloc
 import com.topo.core.domain.model.BlocLevel
 import com.topo.core.domain.model.BlocStatus
+import com.topo.core.domain.model.CircuitColor
 import com.topo.core.domain.model.DifficultyDisplay
 import com.topo.core.domain.model.GradeScale
 import com.topo.core.ui.R as CoreR
@@ -29,12 +30,12 @@ class WithoutPhotoSheetTest {
     @Test
     fun each_tap_reports_its_level_and_the_chosen_status() {
         val added = mutableListOf<Pair<BlocLevel, BlocStatus>>()
-        val five = BlocLevel.Grade("5", GradeScale.CLIMB_UP)
+        val five = BlocLevel.Grade("5", GradeScale.CLIMB_UP, "violet")
         composeRule.setContent {
             WithoutPhotoSheet(
                 blocs = listOf(flashedAt(five)),
-                settings = AppSettings(DifficultyDisplay.GRADE, GradeScale.CLIMB_UP),
-                circuit = emptyList(),
+                settings = AppSettings(DifficultyDisplay.COLOR, GradeScale.CLIMB_UP),
+                circuit = listOf(CircuitColor("violet", "Violet", 0, 0)),
                 onAdd = { level, status -> added += level to status },
                 onRemove = { _, _ -> },
                 onDismiss = {},

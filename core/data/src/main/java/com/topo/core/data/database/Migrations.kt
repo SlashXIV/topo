@@ -184,12 +184,14 @@ internal fun seedDefaults(db: SupportSQLiteDatabase) {
     }
 }
 
-/** Circuit propose au premier lancement, du plus facile au plus dur. */
+/** Circuit propose au premier lancement, du plus facile au plus dur : les sept couleurs de Climb Up. */
 private val DEFAULT_CIRCUIT = listOf(
     "Jaune" to 0xFFF2C14E.toInt(),
     "Vert" to 0xFF5FAD56.toInt(),
     "Bleu" to 0xFF2E86AB.toInt(),
+    "Violet" to 0xFF8E6C99.toInt(),
     "Rouge" to 0xFFD1495B.toInt(),
+    "Blanc" to 0xFFF5F3EF.toInt(),
     "Noir" to 0xFF2B2A28.toInt(),
 )
 

@@ -60,6 +60,16 @@ data class Bloc(
     /** Cotation si elle appartient a [scale], null sinon : un « 4 » francais n'est pas un niveau 4 de salle. */
     fun gradeIn(scale: GradeScale): String? = grade.takeIf { gradeScale == scale }
 
+    /**
+     * Donne ou retire la cotation. L'echelle est enregistree avec elle : « 6A » ne veut
+     * rien dire sans elle. Dans une echelle qui dit aussi la couleur, celle du bloc suit.
+     */
+    fun withGrade(grade: String?, scale: GradeScale, circuit: List<CircuitColor>): Bloc = copy(
+        grade = grade,
+        gradeScale = grade?.let { scale },
+        colorId = if (scale.hasColors) grade?.let { scale.colorOf(it, circuit) }?.id else colorId,
+    )
+
     /** Conserve pour les usages d'affichage qui ne distinguent que reussi / non reussi. */
     val isCompleted: Boolean get() = status.isSent
 }

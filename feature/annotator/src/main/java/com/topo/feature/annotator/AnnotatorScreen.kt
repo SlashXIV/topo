@@ -710,7 +710,9 @@ private fun DifficultyStepSheet(
     ) {
         UppercaseText(stringResource(R.string.annotator_difficulty_title), style = TopoTheme.type.posterSmall, maxLines = 2)
         TopoText(
-            stringResource(R.string.annotator_difficulty_hint),
+            stringResource(
+                if (settings.gradeScale.hasColors) R.string.annotator_difficulty_hint_level else R.string.annotator_difficulty_hint,
+            ),
             style = TopoTheme.type.body,
             color = TopoTheme.colors.ink2,
         )

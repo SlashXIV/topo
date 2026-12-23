@@ -217,7 +217,7 @@ class TopoDatabaseTest {
     /** Seule la migration v2 -> v3 l'amorcait : une installation neuve n'avait aucune couleur. */
     @Test
     fun a_fresh_database_starts_with_a_circuit_and_its_settings() = runTest {
-        assertThat(database.circuitColorDao().getColors().map { it.rank }).isEqualTo(listOf(0, 1, 2, 3, 4))
+        assertThat(database.circuitColorDao().getColors().map { it.rank }).isEqualTo((0..6).toList())
         assertThat(database.settingsDao().getSettings()).isNotNull()
     }
 
@@ -231,7 +231,7 @@ class TopoDatabaseTest {
         database.blocDao().insert(photographed)
         val repository = BlocRepositoryImpl(database.blocDao(), database.holdDao(), NoImageStore)
         val green = BlocLevel.Color("vert")
-        val five = BlocLevel.Grade("5", GradeScale.CLIMB_UP)
+        val five = BlocLevel.Grade("5", GradeScale.CLIMB_UP, "violet")
 
         repeat(2) { repository.logWithoutPhoto(session.id, green, BlocStatus.FLASHED, session.date) }
         repository.logWithoutPhoto(session.id, green, BlocStatus.SENT, session.date)
@@ -246,13 +246,20 @@ class TopoDatabaseTest {
             assertThat(without.map { Triple(it.colorId, it.grade, it.status) }).containsExactly(
                 Triple("vert", null, BlocStatus.FLASHED),
                 Triple("vert", null, BlocStatus.SENT),
-                Triple(null, "5", BlocStatus.FLASHED),
+                Triple("violet", "5", BlocStatus.FLASHED),
             )
             assertThat(without.all { it.sentAt == session.date }).isTrue()
             cancelAndIgnoreRemainingEvents()
         }
         database.sessionDao().observeSessionsWithCounts().test {
             assertThat(awaitItem().single().completedCount).isEqualTo(4)
+            cancelAndIgnoreRemainingEvents()
+        }
+        // Le niveau se retire par son chiffre, meme si sa couleur a quitte le circuit.
+        database.circuitColorDao().deleteAndRenumber("violet")
+        repository.unlogWithoutPhoto(session.id, five, BlocStatus.FLASHED)
+        repository.observeBlocsForSession(session.id).test {
+            assertThat(awaitItem().filter { it.grade == "5" }).isEmpty()
             cancelAndIgnoreRemainingEvents()
         }
         // Un chemin vide designerait le repertoire des photos a l'effacement.

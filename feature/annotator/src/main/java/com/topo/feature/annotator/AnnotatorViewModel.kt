@@ -211,7 +211,7 @@ class AnnotatorViewModel @Inject constructor(
         val scale = uiState.value.settings.gradeScale
         viewModelScope.launch {
             val bloc = blocRepository.getBloc(currentBlocId) ?: return@launch
-            blocRepository.updateBloc(bloc.copy(grade = grade, gradeScale = grade?.let { scale }))
+            blocRepository.updateBloc(bloc.withGrade(grade, scale, uiState.value.circuit))
         }
     }
 

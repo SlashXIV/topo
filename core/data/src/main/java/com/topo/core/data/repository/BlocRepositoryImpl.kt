@@ -79,7 +79,7 @@ internal class BlocRepositoryImpl @Inject constructor(
             imageHeight = 0,
             grade = grade?.grade,
             gradeScale = grade?.scale,
-            colorId = (level as? BlocLevel.Color)?.colorId,
+            colorId = level.colorId,
             status = status,
             // Un flash, c'est un essai par definition. Une reussite simple en a demande
             // un nombre inconnu : zero dit « non compte », pas « aucun ».
@@ -95,7 +95,7 @@ internal class BlocRepositoryImpl @Inject constructor(
         val grade = level as? BlocLevel.Grade
         blocDao.deleteLastWithoutPhoto(
             sessionId = sessionId,
-            colorId = (level as? BlocLevel.Color)?.colorId,
+            colorId = level.colorId,
             grade = grade?.grade,
             gradeScale = grade?.scale?.ordinal,
             status = status.ordinal,

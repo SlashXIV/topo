@@ -153,7 +153,7 @@ private fun StatsContent(stats: ClimbingStatistics, settings: AppSettings, heade
         if (stats.bestGrade != null || stats.bestColor != null) {
             item {
                 MetricRow {
-                    stats.bestGrade?.let { TextMetric(stringResource(R.string.stats_metric_best_grade), it, first = true) }
+                    stats.bestGrade?.let { TextMetric(stringResource(R.string.stats_metric_best_grade), gradeLabel(it, settings.gradeScale), first = true) }
                     stats.bestColor?.let {
                         TextMetric(stringResource(R.string.stats_metric_best_color), it.name, first = stats.bestGrade == null)
                     }
@@ -193,9 +193,17 @@ private fun StatsContent(stats: ClimbingStatistics, settings: AppSettings, heade
                 )
             }
             itemsIndexed(stats.gradeBuckets) { i, bucket ->
-                BucketRow(bucket, maxTotal, i, label = gradeLabel(bucket.label, settings.gradeScale))
+                BucketRow(
+                    bucket,
+                    maxTotal,
+                    i,
+                    label = gradeLabel(bucket.label, settings.gradeScale),
+                    reserveDot = settings.gradeScale.hasColors,
+                    // Une pastille par couleur, pas une par ressenti.
+                    showsDot = bucket.argb != stats.gradeBuckets.getOrNull(i - 1)?.argb,
+                )
             }
-            item { Legend(listOf(null)) }
+            item { Legend(stats.gradeBuckets.map { it.argb }.distinct()) }
         }
     }
 }
@@ -285,6 +293,7 @@ private fun BucketRow(
     // Section couleur : la place de la pastille est gardee meme sans couleur,
     // pour que « Sans couleur » s'aligne sur les autres noms.
     reserveDot: Boolean = false,
+    showsDot: Boolean = true,
 ) {
     val colors = TopoTheme.colors
     val fill = bucket.argb?.let(::Color) ?: colors.ink
@@ -303,7 +312,7 @@ private fun BucketRow(
         // 40 % de la place laissee par la fraction : une largeur fixe
         // ecrasait la barre sur un ecran de 320 dp, ou coupait « Sans couleur ».
         Row(Modifier.weight(0.4f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (bucket.argb != null) ColorDot(fill) else if (reserveDot) Spacer(Modifier.size(12.dp))
+            if (bucket.argb != null && showsDot) ColorDot(fill) else if (reserveDot) Spacer(Modifier.size(12.dp))
             TopoText(label, style = TopoTheme.type.label, maxLines = 2)
         }
         Box(Modifier.weight(0.6f).height(16.dp)) {
@@ -392,7 +401,7 @@ private fun MonthChart(months: List<MonthBucket>, settings: AppSettings) {
                     )
                     val best = bucket.bestLevel(settings)
                     if (best != null) FitText(best, style = TopoTheme.type.label)
-                    bucket.bestColor?.takeIf { it.name == best }?.let { ColorDot(Color(it.argb)) }
+                    bucket.bestColor?.takeIf { settings.gradeScale.hasColors || it.name == best }?.let { ColorDot(Color(it.argb)) }
                 }
             }
         }
@@ -400,16 +409,22 @@ private fun MonthChart(months: List<MonthBucket>, settings: AppSettings) {
 }
 
 /**
- * Meilleur niveau du mois dans le systeme mis en avant, a defaut dans l'autre : la
- * salle passe des couleurs aux chiffres, et les mois d'avant n'ont que des couleurs.
+ * Meilleur niveau du mois dans le systeme mis en avant, a defaut dans l'autre.
+ *
+ * Quand un niveau dit aussi sa couleur, les deux se comparent : un violet d'avant les
+ * chiffres reste au-dessus d'un niveau 3. Le chiffre ne s'affiche que s'il est le plus dur.
  */
 @Composable
 private fun MonthBucket.bestLevel(settings: AppSettings): String? {
-    val grade = bestGrade?.let { gradeLabel(it, settings.gradeScale) }
-    return when (settings.difficultyDisplay) {
-        DifficultyDisplay.COLOR -> bestColor?.name ?: grade
-        DifficultyDisplay.GRADE -> grade ?: bestColor?.name
+    val scale = settings.gradeScale
+    val grade = bestGrade?.let { gradeLabel(it, scale) }
+    val color = bestColor
+    val gradeFirst = if (scale.hasColors && color != null) {
+        bestGrade?.let { scale.colorOf(it, listOf(color)) } != null
+    } else {
+        settings.difficultyDisplay == DifficultyDisplay.GRADE
     }
+    return if (gradeFirst) grade ?: color?.name else color?.name ?: grade
 }
 
 @Composable

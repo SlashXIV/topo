@@ -41,14 +41,15 @@ interface BlocDao {
      * Retire le plus recent bloc sans photo de cette difficulte et de ce statut.
      *
      * En une seule requete : lire puis supprimer ferait viser deux fois le meme bloc
-     * par deux appuis rapides. `IS` et non `=`, qui n'est jamais vrai avec NULL.
+     * par deux appuis rapides. Une cotation se retrouve par elle-meme, sans sa couleur :
+     * le circuit a pu changer depuis.
      */
     @Query(
         """
         DELETE FROM blocs WHERE id = (
             SELECT id FROM blocs
             WHERE session_id = :sessionId AND image_path = '' AND status = :status
-                AND color_id IS :colorId AND grade IS :grade AND grade_scale IS :gradeScale
+                AND ((:grade IS NULL AND color_id = :colorId) OR (grade = :grade AND grade_scale = :gradeScale))
             ORDER BY created_at DESC LIMIT 1
         )
         """,

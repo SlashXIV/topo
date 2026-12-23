@@ -64,6 +64,9 @@ data class AppSettings(
     val motion: MotionPreference = MotionPreference.EXPRESSIVE,
     val theme: ThemePreference = ThemePreference.SYSTEM,
 ) {
+    /** true si la couleur d'un bloc se montre : mise en avant, ou dite par l'echelle elle-meme. */
+    val showsColor: Boolean get() = difficultyDisplay == DifficultyDisplay.COLOR || gradeScale.hasColors
+
     companion object {
         /**
          * Valeurs initiales.

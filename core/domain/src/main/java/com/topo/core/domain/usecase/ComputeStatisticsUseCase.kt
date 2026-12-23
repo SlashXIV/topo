@@ -52,7 +52,7 @@ class ComputeStatisticsUseCase @Inject constructor() {
             // 8A ne fait pas de soi un grimpeur de 8A.
             bestGrade = sent.bestGrade(scale),
             bestColor = sent.bestColor(colorsById),
-            gradeBuckets = gradeBuckets(blocs, scale),
+            gradeBuckets = gradeBuckets(blocs, circuit, scale),
             colorBuckets = colorBuckets(blocs, circuit),
             months = months(sent, colorsById, scale, zone, YearMonth.from(now.atZone(zone))),
         )
@@ -91,14 +91,18 @@ class ComputeStatisticsUseCase @Inject constructor() {
      * Une barre par cotation REPRESENTEE, pas par cotation existante : afficher
      * les 24 crans de l'echelle francaise pour trois blocs noierait le signal.
      */
-    private fun gradeBuckets(blocs: List<Bloc>, scale: GradeScale): List<DifficultyBucket> {
+    private fun gradeBuckets(
+        blocs: List<Bloc>,
+        circuit: List<CircuitColor>,
+        scale: GradeScale,
+    ): List<DifficultyBucket> {
         val byGrade = blocs.groupBy { it.gradeIn(scale) }
         return scale.grades.mapIndexedNotNull { rank, label ->
             val group = byGrade[label] ?: return@mapIndexedNotNull null
             DifficultyBucket(
                 label = label,
                 rank = rank,
-                argb = null,
+                argb = scale.colorOf(label, circuit)?.argb,
                 total = group.size,
                 sent = group.count { it.status.isSent },
             )

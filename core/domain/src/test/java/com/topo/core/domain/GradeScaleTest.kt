@@ -1,5 +1,7 @@
 package com.topo.core.domain
 
+import com.topo.core.domain.model.CircuitColor
+import com.topo.core.domain.model.Feel
 import com.topo.core.domain.model.GradeScale
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
@@ -44,9 +46,60 @@ class GradeScaleTest {
 
     @Test
     fun `gym levels run from 1 to 9`() {
-        assertThat(GradeScale.CLIMB_UP.grades.first()).isEqualTo("1")
-        assertThat(GradeScale.CLIMB_UP.grades.last()).isEqualTo("9")
-        assertThat(GradeScale.CLIMB_UP.rankOf("5")).isEqualTo(4)
+        assertThat(GradeScale.CLIMB_UP.levels).containsExactlyElementsIn((1..9).map(Int::toString)).inOrder()
+        assertThat(GradeScale.FRENCH.levels).isEqualTo(GradeScale.FRENCH.grades)
+    }
+
+    /** Un 5 dur reste un 5 : sous le 6 le plus facile, et toujours violet. */
+    @Test
+    fun `a feel ranks inside its level and never changes it`() {
+        val scale = GradeScale.CLIMB_UP
+        assertThat(listOf("6−", "5+", "5", "5−").sortedBy(scale::rankOf)).containsExactly("5−", "5", "5+", "6−").inOrder()
+        assertThat(scale.levelOf("5+")).isEqualTo("5")
+        assertThat(listOf("5−", "5", "5+").map(scale::feelOf)).containsExactly(Feel.EASY, Feel.FAIR, Feel.HARD).inOrder()
+
+        val circuit = listOf(CircuitColor("violet", "Violet", 0, 0))
+        assertThat(listOf("5−", "5", "5+").map { scale.colorOf(it, circuit)?.id }.distinct()).containsExactly("violet")
+        // Le « + » francais fait partie de la cotation.
+        assertThat(GradeScale.FRENCH.levelOf("6A+")).isEqualTo("6A+")
+    }
+
+    @Test
+    fun `levels are grouped by colour, and stay apart without one`() {
+        val circuit = listOf(CircuitColor("bleu", "Bleu", 0, 0))
+
+        val groups = GradeScale.CLIMB_UP.levelsByColor(circuit)
+
+        assertThat(groups.first { it.first != null }.second).containsExactly("3", "4").inOrder()
+        assertThat(groups.filter { it.first == null }.map { it.second.size }.distinct()).containsExactly(1)
+        assertThat(groups.flatMap { it.second }).isEqualTo(GradeScale.CLIMB_UP.levels)
+    }
+
+    /** Equivalence donnee par les grimpeurs de la salle : deux niveaux partagent le bleu, et le noir. */
+    @Test
+    fun `each gym level has its circuit colour`() {
+        val circuit = listOf("Jaune", "vert", "Bleu", "Violet", "Rouge", "Blanc", "Noir")
+            .mapIndexed { rank, name -> CircuitColor(name.lowercase(), name, 0, rank) }
+
+        assertThat(GradeScale.CLIMB_UP.levels.map { GradeScale.CLIMB_UP.colorOf(it, circuit)?.id })
+            .containsExactly("jaune", "vert", "bleu", "bleu", "violet", "rouge", "blanc", "noir", "noir").inOrder()
+        assertThat(GradeScale.CLIMB_UP.colorOf("5", circuit.filterNot { it.id == "violet" })).isNull()
+        assertThat(GradeScale.FRENCH.colorOf("6A", circuit)).isNull()
+    }
+
+    @Test
+    fun `a gym level brings its colour along, a personal grade leaves it alone`() {
+        val circuit = listOf(CircuitColor("violet", "Violet", 0, 0), CircuitColor("rouge", "Rouge", 0, 1))
+        val bloc = testBloc().copy(colorId = "rouge")
+
+        val level = bloc.withGrade("5", GradeScale.CLIMB_UP, circuit)
+        assertThat(level.colorId).isEqualTo("violet")
+        assertThat(level.gradeIn(GradeScale.CLIMB_UP)).isEqualTo("5")
+        val cleared = level.withGrade(null, GradeScale.CLIMB_UP, circuit)
+        assertThat(listOf(cleared.grade, cleared.gradeScale, cleared.colorId)).containsExactly(null, null, null)
+
+        assertThat(bloc.withGrade("6B", GradeScale.FRENCH, circuit).colorId).isEqualTo("rouge")
+        assertThat(bloc.withGrade(null, GradeScale.FRENCH, circuit).colorId).isEqualTo("rouge")
     }
 
     @Test

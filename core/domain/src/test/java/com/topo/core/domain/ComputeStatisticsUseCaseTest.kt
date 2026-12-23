@@ -102,6 +102,24 @@ class ComputeStatisticsUseCaseTest {
         assertThat(french.gradeBuckets.map { it.label to it.total }).containsExactly("4" to 1, "7A" to 1).inOrder()
     }
 
+    /** Tous les 5 ne se valent pas : les faciles passent, les durs resistent, et ca se voit. */
+    @Test
+    fun `a level splits by feel`() {
+        val stats = compute(
+            listOf(
+                bloc(grade = "5+", scale = GradeScale.CLIMB_UP, status = BlocStatus.WORKING),
+                bloc(grade = "5", scale = GradeScale.CLIMB_UP, status = BlocStatus.SENT),
+                bloc(grade = "5−", scale = GradeScale.CLIMB_UP, status = BlocStatus.FLASHED),
+            ),
+            circuit,
+            GradeScale.CLIMB_UP,
+        )
+
+        assertThat(stats.gradeBuckets.map { Triple(it.label, it.sent, it.total) })
+            .containsExactly(Triple("5−", 1, 1), Triple("5", 1, 1), Triple("5+", 0, 1)).inOrder()
+        assertThat(stats.bestGrade).isEqualTo("5")
+    }
+
     @Test
     fun `only represented grades get a bucket`() {
         val stats = compute(listOf(bloc(grade = "7A"), bloc(grade = "7A")), circuit)

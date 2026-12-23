@@ -264,7 +264,7 @@ class SessionDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val bloc = blocRepository.getBloc(blocId) ?: return@launch
             blocRepository.updateBloc(
-                bloc.copy(grade = grade, gradeScale = grade?.let { scale }),
+                bloc.withGrade(grade, scale, uiState.value.circuit),
             )
         }
     }

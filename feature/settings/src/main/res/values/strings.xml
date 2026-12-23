@@ -7,7 +7,7 @@
     <string name="settings_difficulty_display_hint">Ce que la vignette d\'un bloc met en avant. Les deux restent enregistrables : la salle étiquette sa difficulté, toi tu estimes la tienne.</string>
 
     <string name="settings_grade_scale_title">Échelle de cotation</string>
-    <string name="settings_grade_scale_hint">Utilisée partout où une cotation chiffrée est proposée. Climb Up : les niveaux 1 à 9 de la salle.</string>
+    <string name="settings_grade_scale_hint">Utilisée partout où une cotation chiffrée est proposée. Climb Up : les niveaux 1 à 9 de la salle, chacun avec sa couleur.</string>
 
     <string name="settings_theme_title">Thème</string>
     <string name="settings_theme_hint">Système suit le mode sombre de ton téléphone. La caméra et l’annotateur restent toujours sombres, pour voir la photo.</string>

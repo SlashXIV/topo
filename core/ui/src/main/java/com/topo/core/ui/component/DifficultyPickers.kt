@@ -8,19 +8,34 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.topo.core.domain.model.AppSettings
 import com.topo.core.domain.model.Bloc
 import com.topo.core.domain.model.CircuitColor
 import com.topo.core.domain.model.DifficultyDisplay
+import com.topo.core.domain.model.Feel
 import com.topo.core.domain.model.GradeScale
 import com.topo.core.ui.R
+import com.topo.core.ui.text.gradeLabel
 import com.topo.core.ui.text.labelRes
 import com.topo.core.ui.theme.TopoTheme
 import androidx.compose.foundation.lazy.LazyRow
@@ -34,8 +49,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 
 /**
  * Les deux selecteurs, celui choisi dans les reglages en premier : la salle etiquette
- * une couleur ou un niveau, le grimpeur estime une cotation, ce sont deux informations
- * distinctes.
+ * une couleur, le grimpeur estime une cotation, ce sont deux informations distinctes.
+ * Sauf dans une echelle qui dit aussi la couleur : un seul selecteur suffit.
  */
 @Composable
 fun DifficultyPickers(
@@ -46,13 +61,14 @@ fun DifficultyPickers(
     onGradeChange: (String?) -> Unit,
 ) {
     val scale = settings.gradeScale
-    if (settings.difficultyDisplay == DifficultyDisplay.COLOR) {
-        CircuitColorPicker(circuit, bloc.colorId, onColorChange)
-        GradePicker(scale, bloc.gradeIn(scale), onGradeChange)
+    val colorFirst = settings.difficultyDisplay == DifficultyDisplay.COLOR
+    if (!scale.hasColors && colorFirst) CircuitColorPicker(circuit, bloc.colorId, onColorChange)
+    if (scale.hasColors) {
+        LevelPicker(scale, circuit, bloc.gradeIn(scale)?.let(scale::levelOf), onGradeChange)
     } else {
         GradePicker(scale, bloc.gradeIn(scale), onGradeChange)
-        CircuitColorPicker(circuit, bloc.colorId, onColorChange)
     }
+    if (!scale.hasColors && !colorFirst) CircuitColorPicker(circuit, bloc.colorId, onColorChange)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -116,6 +132,97 @@ private fun GradePicker(
                 )
             }
         }
+    }
+}
+
+/**
+ * Niveaux de salle, reunis par couleur : 3 et 4 partagent une pastille bleue. Tous
+ * visibles d'un coup, sur deux lignes au besoin, plutot que dans une rangee qui defile.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LevelPicker(
+    scale: GradeScale,
+    circuit: List<CircuitColor>,
+    selected: String?,
+    onSelect: (String?) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Eyebrow(stringResource(R.string.difficulty_level, stringResource(scale.labelRes)), color = TopoTheme.colors.ink2)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            scale.levelsByColor(circuit).forEach { (color, levels) ->
+                LevelGroup(scale, color, levels, selected, onSelect)
+            }
+        }
+    }
+}
+
+/** Un cadre par couleur. Il est dessine sur 36 dp ; chaque chiffre se touche sur 48, comme [Tag]. */
+@Composable
+private fun LevelGroup(
+    scale: GradeScale,
+    color: CircuitColor?,
+    levels: List<String>,
+    selected: String?,
+    onSelect: (String?) -> Unit,
+) {
+    val colors = TopoTheme.colors
+    Row(
+        Modifier.drawWithContent {
+            drawContent()
+            val inset = 6.dp.toPx()
+            drawRoundRect(
+                colors.ink,
+                topLeft = Offset(0f, inset),
+                size = Size(size.width, size.height - 2 * inset),
+                cornerRadius = CornerRadius(2.dp.toPx()),
+                style = Stroke(1.dp.toPx()),
+            )
+        },
+    ) {
+        levels.forEachIndexed { index, level ->
+            val isSelected = level == selected
+            val label = gradeLabel(level, scale)
+            Box(
+                Modifier
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                    .selectable(isSelected, role = Role.RadioButton) { onSelect(level.takeIf { !isSelected }) }
+                    .semantics { contentDescription = listOfNotNull(label, color?.name).joinToString() },
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(
+                    Modifier
+                        .defaultMinSize(minWidth = 48.dp)
+                        .height(36.dp)
+                        .background(if (isSelected) colors.ink else Color.Transparent)
+                        .padding(horizontal = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (index == 0 && color != null) ColorDot(Color(color.argb))
+                    TopoText(level, style = TopoTheme.type.cote, color = if (isSelected) colors.onInk else colors.ink)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Ressenti face au niveau de la salle : « pour un 5, c'etait facile, normal ou dur ».
+ * Absent tant qu'aucun niveau n'est choisi, et dans une echelle ou la cotation est deja
+ * l'avis du grimpeur.
+ */
+@Composable
+fun FeelPicker(grade: String?, scale: GradeScale, onGradeChange: (String?) -> Unit) {
+    if (grade == null || !scale.hasColors) return
+    val level = scale.levelOf(grade)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Eyebrow(stringResource(R.string.difficulty_feel, level), color = TopoTheme.colors.ink2)
+        SegmentedChoice(
+            options = Feel.entries.map { stringResource(it.labelRes) },
+            selectedIndex = scale.feelOf(grade).ordinal,
+            onSelect = { onGradeChange(level + Feel.entries[it].suffix) },
+        )
     }
 }
 

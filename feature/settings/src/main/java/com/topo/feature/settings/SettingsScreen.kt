@@ -104,22 +104,6 @@ fun SettingsScreen(
             item { Rule() }
             item {
                 Section(
-                    title = stringResource(R.string.settings_difficulty_display_title),
-                    hint = stringResource(R.string.settings_difficulty_display_hint),
-                ) {
-                    SegmentedChoice(
-                        options = DifficultyDisplay.entries.map { stringResource(it.labelRes) },
-                        selectedIndex = uiState.settings.difficultyDisplay.ordinal,
-                        onSelect = {
-                            haptics.tick()
-                            viewModel.selectDisplay(DifficultyDisplay.entries[it])
-                        },
-                    )
-                }
-            }
-
-            item {
-                Section(
                     title = stringResource(R.string.settings_grade_scale_title),
                     hint = stringResource(R.string.settings_grade_scale_hint),
                 ) {
@@ -131,6 +115,26 @@ fun SettingsScreen(
                             viewModel.selectScale(GradeScale.entries[it])
                         },
                     )
+                }
+            }
+
+            // Une echelle qui dit aussi la couleur ne laisse rien a choisir ici. Sous elle, pour
+            // que sa disparition ne deplace pas le controle qu'on vient de toucher.
+            if (!uiState.settings.gradeScale.hasColors) {
+                item {
+                    Section(
+                        title = stringResource(R.string.settings_difficulty_display_title),
+                        hint = stringResource(R.string.settings_difficulty_display_hint),
+                    ) {
+                        SegmentedChoice(
+                            options = DifficultyDisplay.entries.map { stringResource(it.labelRes) },
+                            selectedIndex = uiState.settings.difficultyDisplay.ordinal,
+                            onSelect = {
+                                haptics.tick()
+                                viewModel.selectDisplay(DifficultyDisplay.entries[it])
+                            },
+                        )
+                    }
                 }
             }
 

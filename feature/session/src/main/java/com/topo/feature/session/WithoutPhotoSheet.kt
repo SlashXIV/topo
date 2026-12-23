@@ -4,9 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,7 +59,8 @@ private val LoggedStatuses = listOf(BlocStatus.FLASHED, BlocStatus.SENT)
  *
  * Les blocs faciles s'enchainent : photographier chacun d'eux decourageait de les
  * noter, et les statistiques ne voyaient que les projets. Les lignes suivent la
- * difficulte mise en avant dans les reglages, couleurs ou niveaux chiffres.
+ * difficulte mise en avant dans les reglages, couleurs ou cotations ; une echelle qui dit
+ * aussi la couleur montre toujours ses niveaux.
  */
 @Composable
 internal fun WithoutPhotoSheet(
@@ -88,7 +91,8 @@ internal fun WithoutPhotoSheet(
             },
         )
         Column {
-            when (settings.difficultyDisplay) {
+            val scale = settings.gradeScale
+            when (if (scale.hasColors) DifficultyDisplay.GRADE else settings.difficultyDisplay) {
                 DifficultyDisplay.COLOR -> {
                     if (circuit.isEmpty()) {
                         TopoText(
@@ -102,12 +106,16 @@ internal fun WithoutPhotoSheet(
                     }
                 }
 
-                DifficultyDisplay.GRADE -> settings.gradeScale.grades.forEach { grade ->
-                    LevelRow(
-                        BlocLevel.Grade(grade, settings.gradeScale),
-                        gradeLabel(grade, settings.gradeScale),
-                        null, blocs, status, onAdd, onRemove,
-                    )
+                DifficultyDisplay.GRADE -> scale.levelsByColor(circuit).forEach { (color, levels) ->
+                    levels.forEachIndexed { index, level ->
+                        LevelRow(
+                            BlocLevel.Grade(level, scale, color?.id),
+                            gradeLabel(level, scale),
+                            color?.let { Color(it.argb) }, blocs, status, onAdd, onRemove,
+                            showsDot = index == 0,
+                            divider = index == levels.lastIndex,
+                        )
+                    }
                 }
             }
         }
@@ -123,6 +131,9 @@ private fun LevelRow(
     status: BlocStatus,
     onAdd: (BlocLevel, BlocStatus) -> Unit,
     onRemove: (BlocLevel, BlocStatus) -> Unit,
+    // Deux niveaux d'une meme couleur : une pastille pour les deux, et pas de filet entre eux.
+    showsDot: Boolean = true,
+    divider: Boolean = true,
 ) {
     val haptics = rememberHaptics()
     val count = blocs.count { it.status == status && it.isAt(level) }
@@ -132,7 +143,9 @@ private fun LevelRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (dot != null) ColorDot(dot, size = 18.dp)
+        if (dot != null) {
+            if (showsDot) ColorDot(dot, size = 18.dp) else Spacer(Modifier.width(18.dp))
+        }
         TopoText(
             label,
             style = TopoTheme.type.body,
@@ -168,7 +181,7 @@ private fun LevelRow(
             )
         }
     }
-    Rule(color = TopoTheme.colors.rule)
+    if (divider) Rule(color = TopoTheme.colors.rule)
 }
 
 /** « Sans photo : Jaune (4) · Vert (6) », du plus facile au plus dur ; rouvre le compteur. */
@@ -186,7 +199,7 @@ internal fun WithoutPhotoSummary(blocs: List<Bloc>, circuit: List<CircuitColor>,
         .map { bloc ->
             val scale = bloc.gradeScale
             val grade = bloc.grade
-            colors[bloc.colorId]?.name ?: if (grade != null && scale != null) gradeLabel(grade, scale) else unknown
+            if (grade != null && scale != null) gradeLabel(grade, scale) else colors[bloc.colorId]?.name ?: unknown
         }
         .groupingBy { it }
         .eachCount()

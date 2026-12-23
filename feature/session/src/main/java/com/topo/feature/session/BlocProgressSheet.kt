@@ -31,6 +31,7 @@ import com.topo.core.domain.model.BlocStatus
 import com.topo.core.domain.model.CircuitColor
 import com.topo.core.ui.component.ButtonStyle
 import com.topo.core.ui.component.DifficultyPickers
+import com.topo.core.ui.component.FeelPicker
 import com.topo.core.ui.component.Eyebrow
 import com.topo.core.ui.component.IconAction
 import com.topo.core.ui.component.StatusStamp
@@ -96,6 +97,7 @@ fun BlocProgressSheet(
         }
 
         DifficultyPickers(bloc, settings, circuit, onColorChange, onGradeChange)
+        FeelPicker(bloc.gradeIn(settings.gradeScale), settings.gradeScale, onGradeChange)
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Eyebrow(stringResource(R.string.session_bloc_status), color = colors.ink2)

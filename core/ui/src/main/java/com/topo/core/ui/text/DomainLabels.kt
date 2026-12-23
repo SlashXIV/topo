@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.topo.core.domain.model.DifficultyDisplay
+import com.topo.core.domain.model.Feel
 import com.topo.core.domain.model.GradeScale
 import com.topo.core.ui.R
 
@@ -30,6 +31,14 @@ val GradeScale.labelRes: Int
 @Composable
 fun gradeLabel(grade: String, scale: GradeScale): String =
     if (scale == GradeScale.CLIMB_UP) stringResource(R.string.grade_climb_up_level, grade) else grade
+
+@get:StringRes
+val Feel.labelRes: Int
+    get() = when (this) {
+        Feel.EASY -> R.string.feel_easy
+        Feel.FAIR -> R.string.feel_fair
+        Feel.HARD -> R.string.feel_hard
+    }
 
 @get:StringRes
 val DifficultyDisplay.labelRes: Int

@@ -22,7 +22,11 @@ package com.topo.core.domain.model
  * `grade` — en ajouter est sans danger, en renommer une orphelinerait les blocs
  * existants.
  */
-enum class GradeScale(val grades: List<String>) {
+enum class GradeScale(
+    val grades: List<String>,
+    /** Nom de la couleur de circuit equivalente a chaque niveau de salle, dans l'ordre de [levels]. */
+    private val colorNames: List<String> = emptyList(),
+) {
 
     /** Echelle francaise, celle des salles et topos francophones. */
     FRENCH(
@@ -45,12 +49,19 @@ enum class GradeScale(val grades: List<String>) {
 
     /**
      * Niveaux Climb Up, de 1 (le plus facile) a 9, qui remplacent les couleurs de la
-     * salle depuis l'automne 2026. Aucune correspondance officielle avec les couleurs.
+     * salle depuis l'automne 2026. L'equivalence avec les anciennes couleurs vient des
+     * grimpeurs, pas de l'enseigne : un ordre d'idee, qui garde l'historique comparable.
+     *
+     * Chaque niveau existe en trois ressentis, « 5−, 5, 5+ » : la salle annonce un 5, et
+     * d'un 5 a l'autre l'ecart est grand. Le chiffre reste celui du mur (cf. [Feel]).
      *
      * « 3 » et « 4 » existent aussi en cotation francaise : une etiquette ne se lit
      * jamais sans son echelle (cf. [Bloc.gradeIn]).
      */
-    CLIMB_UP(grades = List(9) { "${it + 1}" }),
+    CLIMB_UP(
+        grades = (1..9).flatMap { level -> Feel.entries.map { "$level${it.suffix}" } },
+        colorNames = listOf("Jaune", "Vert", "Bleu", "Bleu", "Violet", "Rouge", "Blanc", "Noir", "Noir"),
+    ),
     ;
 
     /**
@@ -62,4 +73,42 @@ enum class GradeScale(val grades: List<String>) {
      * facile de la liste.
      */
     fun rankOf(grade: String): Int? = grades.indexOf(grade).takeIf { it >= 0 }
+
+    /** true si une cotation dit aussi la couleur : une seule difficulte a saisir, pas deux. */
+    val hasColors: Boolean get() = colorNames.isNotEmpty()
+
+    /** Les cotations sans leur ressenti : ce que la salle affiche, et ce qu'on propose a la saisie. */
+    val levels: List<String> = grades.map(::levelOf).distinct()
+
+    /** « 5+ » -> « 5 ». Une cotation francaise reste entiere : le « + » de « 6A+ » n'est pas un ressenti. */
+    fun levelOf(grade: String): String = if (hasColors) grade.takeWhile(Char::isDigit) else grade
+
+    fun feelOf(grade: String): Feel =
+        Feel.entries.firstOrNull { it.suffix == grade.removePrefix(levelOf(grade)) } ?: Feel.FAIR
+
+    /**
+     * Couleur equivalente a une cotation, cherchee par nom dans le circuit. Null si
+     * l'echelle n'en a pas, ou si la salle n'a pas cette couleur.
+     */
+    fun colorOf(grade: String, circuit: List<CircuitColor>): CircuitColor? {
+        val name = colorNames.getOrNull(levels.indexOf(levelOf(grade))) ?: return null
+        return circuit.firstOrNull { it.name.equals(name, ignoreCase = true) }
+    }
+
+    /** Niveaux reunis par couleur : une couleur, une pastille. Sans couleur, un niveau reste seul. */
+    fun levelsByColor(circuit: List<CircuitColor>): List<Pair<CircuitColor?, List<String>>> =
+        levels.groupBy { colorOf(it, circuit) ?: it }.map { (key, group) -> key as? CircuitColor to group }
+}
+
+/**
+ * Ce qu'un bloc valait vraiment, face au niveau annonce par la salle.
+ *
+ * Relatif au niveau et non une seconde cotation : dire « dur pour un 5 » prend un appui,
+ * choisir entre 5, 6 et 7 demande de trancher. Le suffixe fait partie de la cotation
+ * enregistree : ne jamais le changer.
+ */
+enum class Feel(val suffix: String) {
+    EASY("−"),
+    FAIR(""),
+    HARD("+"),
 }

@@ -22,5 +22,11 @@
 
     <string name="difficulty_circuit">Couleur du circuit</string>
     <string name="difficulty_circuit_empty">Aucune couleur définie. Ajoute ton circuit dans les réglages.</string>
+    <string name="difficulty_level">Niveau (%s)</string>
+    <!-- Suivi du choix Facile / Normal / Dur : « Pour un 5, c’était ». -->
+    <string name="difficulty_feel">Pour un %1$s, c’était</string>
+    <string name="feel_easy">Facile</string>
+    <string name="feel_fair">Normal</string>
+    <string name="feel_hard">Dur</string>
     <string name="difficulty_grade">Cotation (%s)</string>
 </resources>
