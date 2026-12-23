@@ -12,7 +12,7 @@ doit y entrer qu'apres lecture des metriques et mesure de latence sur appareil
 
 Usage :
     python ml/train.py [--volumes] [--epochs 100] [--batch 32]
-Sortie : ml/runs/<nom>/ (poids, courbes) et ml/runs/<nom>/export/{holds.onnx,holds_int8.onnx},
+Sortie : ml/runs/<nom>/ (poids, courbes) et ml/runs/<nom>/export/{holds,holds_fp16,holds_int8}.onnx,
 <nom> valant « holds », ou « holds_volumes » avec --volumes (classes prise et volume).
 """
 
@@ -26,6 +26,7 @@ from pathlib import Path
 from ultralytics import YOLO
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from compact import compact  # noqa: E402
 from export_placeholder import read_native_constants  # noqa: E402
 from quantize import main as quantize  # noqa: E402
 
@@ -94,6 +95,8 @@ def main() -> None:
     onnx_path = Path(best.export(format="onnx", imgsz=size, dynamic=False, simplify=True, nms=False))
     fp32 = export_dir / "holds.onnx"
     shutil.copy(onnx_path, fp32)
+    # Le fichier a embarquer : meme modele, poids stockes en FP16 (cf. compact.py).
+    compact(fp32, export_dir / "holds_fp16.onnx")
 
     # Calibration sur des photos de prises tirees de l'entrainement : ce sont
     # les activations de CE domaine que la quantification doit couvrir.
