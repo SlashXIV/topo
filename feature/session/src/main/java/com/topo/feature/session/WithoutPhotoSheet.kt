@@ -4,11 +4,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -102,38 +100,49 @@ internal fun WithoutPhotoSheet(
                         )
                     }
                     circuit.forEach { color ->
-                        LevelRow(BlocLevel.Color(color.id), color.name, Color(color.argb), blocs, status, onAdd, onRemove)
+                        LevelGroup(Color(color.argb), listOf(BlocLevel.Color(color.id) to color.name), blocs, status, onAdd, onRemove)
                     }
                 }
 
                 DifficultyDisplay.GRADE -> scale.levelsByColor(circuit).forEach { (color, levels) ->
-                    levels.forEachIndexed { index, level ->
-                        LevelRow(
-                            BlocLevel.Grade(level, scale, color?.id),
-                            gradeLabel(level, scale),
-                            color?.let { Color(it.argb) }, blocs, status, onAdd, onRemove,
-                            showsDot = index == 0,
-                            divider = index == levels.lastIndex,
-                        )
-                    }
+                    LevelGroup(
+                        color?.let { Color(it.argb) },
+                        levels.map { BlocLevel.Grade(it, scale, color?.id) to gradeLabel(it, scale) },
+                        blocs, status, onAdd, onRemove,
+                    )
                 }
             }
         }
     }
 }
 
+/** Les niveaux d'une couleur : une seule pastille, centree sur leurs lignes. */
 @Composable
-private fun LevelRow(
-    level: BlocLevel,
-    label: String,
+private fun LevelGroup(
     dot: Color?,
+    levels: List<Pair<BlocLevel, String>>,
     blocs: List<Bloc>,
     status: BlocStatus,
     onAdd: (BlocLevel, BlocStatus) -> Unit,
     onRemove: (BlocLevel, BlocStatus) -> Unit,
-    // Deux niveaux d'une meme couleur : une pastille pour les deux, et pas de filet entre eux.
-    showsDot: Boolean = true,
-    divider: Boolean = true,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (dot != null) ColorDot(dot, size = 18.dp)
+        Column(Modifier.weight(1f)) {
+            levels.forEach { (level, label) -> LevelRow(level, label, blocs, status, onAdd, onRemove) }
+        }
+    }
+    Rule(color = TopoTheme.colors.rule)
+}
+
+@Composable
+private fun LevelRow(
+    level: BlocLevel,
+    label: String,
+    blocs: List<Bloc>,
+    status: BlocStatus,
+    onAdd: (BlocLevel, BlocStatus) -> Unit,
+    onRemove: (BlocLevel, BlocStatus) -> Unit,
 ) {
     val haptics = rememberHaptics()
     val count = blocs.count { it.status == status && it.isAt(level) }
@@ -143,9 +152,6 @@ private fun LevelRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (dot != null) {
-            if (showsDot) ColorDot(dot, size = 18.dp) else Spacer(Modifier.width(18.dp))
-        }
         TopoText(
             label,
             style = TopoTheme.type.body,
@@ -181,7 +187,6 @@ private fun LevelRow(
             )
         }
     }
-    if (divider) Rule(color = TopoTheme.colors.rule)
 }
 
 /** « Sans photo : Jaune (4) · Vert (6) », du plus facile au plus dur ; rouvre le compteur. */

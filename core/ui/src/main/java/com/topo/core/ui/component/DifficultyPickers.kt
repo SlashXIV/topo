@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -136,10 +137,10 @@ private fun GradePicker(
 }
 
 /**
- * Niveaux de salle, reunis par couleur : 3 et 4 partagent une pastille bleue. Tous
- * visibles d'un coup, sur deux lignes au besoin, plutot que dans une rangee qui defile.
+ * Niveaux de salle sur deux lignes de cases egales, 1 a 5 puis 6 a 9 : 8-9 tombe sous
+ * 3-4, et les cases sont larges pour le pouce. Deux niveaux d'une meme couleur partagent
+ * un cadre, leur pastille entre eux.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LevelPicker(
     scale: GradeScale,
@@ -149,11 +150,18 @@ private fun LevelPicker(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Eyebrow(stringResource(R.string.difficulty_level, stringResource(scale.labelRes)), color = TopoTheme.colors.ink2)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            scale.levelsByColor(circuit).forEach { (color, levels) ->
-                LevelGroup(scale, color, levels, selected, onSelect)
+        scale.levelsByColor(circuit)
+            .groupBy { (_, levels) -> scale.levels.indexOf(levels.first()) / LEVELS_PER_ROW }
+            .values
+            .forEach { groups ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    groups.forEach { (color, levels) ->
+                        LevelGroup(scale, color, levels, selected, onSelect, Modifier.weight(levels.size.toFloat()))
+                    }
+                    val missing = LEVELS_PER_ROW - groups.sumOf { it.second.size }
+                    if (missing > 0) Spacer(Modifier.weight(missing.toFloat()))
+                }
             }
-        }
     }
 }
 
@@ -165,10 +173,12 @@ private fun LevelGroup(
     levels: List<String>,
     selected: String?,
     onSelect: (String?) -> Unit,
+    modifier: Modifier,
 ) {
     val colors = TopoTheme.colors
-    Row(
-        Modifier.drawWithContent {
+    val isPair = levels.size > 1
+    Box(
+        modifier.drawWithContent {
             drawContent()
             val inset = 6.dp.toPx()
             drawRoundRect(
@@ -179,33 +189,37 @@ private fun LevelGroup(
                 style = Stroke(1.dp.toPx()),
             )
         },
+        contentAlignment = Alignment.Center,
     ) {
-        levels.forEachIndexed { index, level ->
-            val isSelected = level == selected
-            val label = gradeLabel(level, scale)
-            Box(
-                Modifier
-                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                    .selectable(isSelected, role = Role.RadioButton) { onSelect(level.takeIf { !isSelected }) }
-                    .semantics { contentDescription = listOfNotNull(label, color?.name).joinToString() },
-                contentAlignment = Alignment.Center,
-            ) {
-                Row(
+        Row {
+            levels.forEach { level ->
+                val isSelected = level == selected
+                val label = gradeLabel(level, scale)
+                Box(
                     Modifier
-                        .defaultMinSize(minWidth = 48.dp)
-                        .height(36.dp)
-                        .background(if (isSelected) colors.ink else Color.Transparent)
-                        .padding(horizontal = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .weight(1f)
+                        .height(48.dp)
+                        .selectable(isSelected, role = Role.RadioButton) { onSelect(level.takeIf { !isSelected }) }
+                        .semantics { contentDescription = listOfNotNull(label, color?.name).joinToString() }
+                        .padding(vertical = 6.dp)
+                        .background(if (isSelected) colors.ink else Color.Transparent),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    if (index == 0 && color != null) ColorDot(Color(color.argb))
-                    TopoText(level, style = TopoTheme.type.cote, color = if (isSelected) colors.onInk else colors.ink)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (!isPair && color != null) ColorDot(Color(color.argb))
+                        TopoText(level, style = TopoTheme.type.cote, color = if (isSelected) colors.onInk else colors.ink)
+                    }
                 }
             }
         }
+        // A cheval sur les deux cases, detouree de papier : elle reste lisible quand l'une est choisie.
+        if (isPair && color != null) {
+            Box(Modifier.background(colors.paper, CircleShape).padding(3.dp)) { ColorDot(Color(color.argb)) }
+        }
     }
 }
+
+private const val LEVELS_PER_ROW = 5
 
 /**
  * Ressenti face au niveau de la salle : « pour un 5, c'etait facile, normal ou dur ».

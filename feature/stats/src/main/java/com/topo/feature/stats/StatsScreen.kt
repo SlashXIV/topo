@@ -178,7 +178,7 @@ private fun StatsContent(stats: ClimbingStatistics, settings: AppSettings, heade
                     maxTotal,
                     i,
                     label = bucket.label.ifEmpty { stringResource(R.string.stats_uncolored) },
-                    reserveDot = true,
+                    showsDot = true,
                 )
             }
             // La pastille « Reussis » prend les couleurs des barres qu'elle legende.
@@ -198,9 +198,6 @@ private fun StatsContent(stats: ClimbingStatistics, settings: AppSettings, heade
                     maxTotal,
                     i,
                     label = gradeLabel(bucket.label, settings.gradeScale),
-                    reserveDot = settings.gradeScale.hasColors,
-                    // Une pastille par couleur, pas une par ressenti.
-                    showsDot = bucket.argb != stats.gradeBuckets.getOrNull(i - 1)?.argb,
                 )
             }
             item { Legend(stats.gradeBuckets.map { it.argb }.distinct()) }
@@ -292,8 +289,7 @@ private fun BucketRow(
     label: String = bucket.label,
     // Section couleur : la place de la pastille est gardee meme sans couleur,
     // pour que « Sans couleur » s'aligne sur les autres noms.
-    reserveDot: Boolean = false,
-    showsDot: Boolean = true,
+    showsDot: Boolean = false,
 ) {
     val colors = TopoTheme.colors
     val fill = bucket.argb?.let(::Color) ?: colors.ink
@@ -312,7 +308,7 @@ private fun BucketRow(
         // 40 % de la place laissee par la fraction : une largeur fixe
         // ecrasait la barre sur un ecran de 320 dp, ou coupait « Sans couleur ».
         Row(Modifier.weight(0.4f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (bucket.argb != null && showsDot) ColorDot(fill) else if (reserveDot) Spacer(Modifier.size(12.dp))
+            if (showsDot) { if (bucket.argb != null) ColorDot(fill) else Spacer(Modifier.size(12.dp)) }
             TopoText(label, style = TopoTheme.type.label, maxLines = 2)
         }
         Box(Modifier.weight(0.6f).height(16.dp)) {
