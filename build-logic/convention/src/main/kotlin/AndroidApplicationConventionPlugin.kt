@@ -15,8 +15,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             extension.apply {
                 defaultConfig.apply {
                     targetSdk = libs.versionInt("targetSdk")
-                    versionCode = 5
-                    versionName = "1.3.0"
+                    versionCode = 6
+                    versionName = "1.3.1"
                     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
                     // Aucune ABI que :vision ne sait pas servir (cf. SUPPORTED_ABIS).
                     ndk.abiFilters += SUPPORTED_ABIS
