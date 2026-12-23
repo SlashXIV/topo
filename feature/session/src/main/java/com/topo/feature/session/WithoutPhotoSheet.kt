@@ -33,7 +33,9 @@ import com.topo.core.domain.model.BlocStatus
 import com.topo.core.domain.model.CircuitColor
 import com.topo.core.domain.model.DifficultyDisplay
 import com.topo.core.domain.model.isAt
+import com.topo.core.domain.model.level
 import com.topo.core.ui.component.ColorDot
+import com.topo.core.ui.component.Eyebrow
 import com.topo.core.ui.component.IconAction
 import com.topo.core.ui.component.Rule
 import com.topo.core.ui.component.SegmentedChoice
@@ -88,39 +90,53 @@ internal fun WithoutPhotoSheet(
                 statusIndex = it
             },
         )
-        Column {
-            val scale = settings.gradeScale
-            when (if (scale.hasColors) DifficultyDisplay.GRADE else settings.difficultyDisplay) {
-                DifficultyDisplay.COLOR -> {
-                    if (circuit.isEmpty()) {
-                        TopoText(
-                            stringResource(CoreR.string.difficulty_circuit_empty),
-                            style = TopoTheme.type.bodySmall,
-                            color = TopoTheme.colors.ink2,
-                        )
-                    }
-                    circuit.forEach { color ->
-                        LevelGroup(Color(color.argb), listOf(BlocLevel.Color(color.id) to color.name), blocs, status, onAdd, onRemove)
-                    }
-                }
+        val scale = settings.gradeScale
+        val groups = if (scale.hasColors || settings.difficultyDisplay == DifficultyDisplay.GRADE) {
+            scale.levelsByColor(circuit).map { (color, levels) ->
+                color?.let { Color(it.argb) } to levels.map { BlocLevel.Grade(it, scale, color?.id) }
+            }
+        } else {
+            circuit.map { Color(it.argb) to listOf(BlocLevel.Color(it.id)) }
+        }
+        // Comptes dans une autre echelle, avant un changement de reglage : sans leurs
+        // lignes, ils pesaient dans les chiffres sans plus pouvoir etre retires.
+        val others = blocs
+            .filter { bloc -> groups.none { (_, levels) -> levels.any(bloc::isAt) } }
+            .sortedBy { it.gradeScale?.grades?.indexOf(it.grade) }
+            .mapNotNull(Bloc::level)
+            .distinct()
 
-                DifficultyDisplay.GRADE -> scale.levelsByColor(circuit).forEach { (color, levels) ->
-                    LevelGroup(
-                        color?.let { Color(it.argb) },
-                        levels.map { BlocLevel.Grade(it, scale, color?.id) to gradeLabel(it, scale) },
-                        blocs, status, onAdd, onRemove,
-                    )
-                }
+        Column {
+            if (groups.isEmpty()) {
+                TopoText(
+                    stringResource(CoreR.string.difficulty_circuit_empty),
+                    style = TopoTheme.type.bodySmall,
+                    color = TopoTheme.colors.ink2,
+                )
+            }
+            groups.forEach { (dot, levels) -> LevelGroup(dot, levels, circuit, blocs, status, onAdd, onRemove) }
+        }
+        if (others.isNotEmpty()) {
+            Column {
+                Eyebrow(stringResource(R.string.session_without_photo_others), color = TopoTheme.colors.ink2)
+                others.forEach { LevelGroup(null, listOf(it), circuit, blocs, status, onAdd, onRemove) }
             }
         }
     }
+}
+
+@Composable
+private fun BlocLevel.label(circuit: List<CircuitColor>): String = when (this) {
+    is BlocLevel.Color -> circuit.firstOrNull { it.id == colorId }?.name.orEmpty()
+    is BlocLevel.Grade -> gradeLabel(grade, scale)
 }
 
 /** Les niveaux d'une couleur : une seule pastille, centree sur leurs lignes. */
 @Composable
 private fun LevelGroup(
     dot: Color?,
-    levels: List<Pair<BlocLevel, String>>,
+    levels: List<BlocLevel>,
+    circuit: List<CircuitColor>,
     blocs: List<Bloc>,
     status: BlocStatus,
     onAdd: (BlocLevel, BlocStatus) -> Unit,
@@ -129,7 +145,7 @@ private fun LevelGroup(
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (dot != null) ColorDot(dot, size = 18.dp)
         Column(Modifier.weight(1f)) {
-            levels.forEach { (level, label) -> LevelRow(level, label, blocs, status, onAdd, onRemove) }
+            levels.forEach { LevelRow(it, it.label(circuit), blocs, status, onAdd, onRemove) }
         }
     }
     Rule(color = TopoTheme.colors.rule)

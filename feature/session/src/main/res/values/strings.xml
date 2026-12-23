@@ -59,6 +59,8 @@
     <string name="session_without_photo_remove">Retirer un bloc, %1$s</string>
     <string name="session_without_photo_summary">Sans photo : %1$s</string>
     <string name="session_without_photo_count">%1$s (%2$d)</string>
+    <!-- Blocs sans photo notes avant un changement d'echelle dans les reglages. -->
+    <string name="session_without_photo_others">Dans une autre échelle</string>
     <string name="session_without_photo_uncolored">Sans couleur</string>
     <!-- Lecture d'une ligne du compteur par TalkBack : niveau, puis nombre. -->
     <plurals name="session_without_photo_level">

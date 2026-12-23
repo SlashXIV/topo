@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
 import com.topo.core.domain.model.AppSettings
@@ -53,6 +54,29 @@ class WithoutPhotoSheetTest {
         assertThat(added).containsExactly(five to BlocStatus.FLASHED, five to BlocStatus.SENT).inOrder()
         // Le bloc present est un flash : rien a retirer du cote « Reussi ».
         remove.assertIsNotEnabled()
+    }
+
+    /** Changer d'echelle laissait des blocs comptes que plus aucune ligne ne montrait. */
+    @Test
+    fun blocs_logged_in_another_scale_can_still_be_removed() {
+        val french = BlocLevel.Grade("7C", GradeScale.FRENCH, null)
+        val removed = mutableListOf<BlocLevel>()
+        composeRule.setContent {
+            WithoutPhotoSheet(
+                blocs = listOf(flashedAt(french)),
+                settings = AppSettings(DifficultyDisplay.COLOR, GradeScale.CLIMB_UP),
+                circuit = emptyList(),
+                onAdd = { _, _ -> },
+                onRemove = { level, _ -> removed += level },
+                onDismiss = {},
+            )
+        }
+
+        composeRule.onNodeWithContentDescription(resources.getString(R.string.session_without_photo_remove, "7C"))
+            .performScrollTo()
+            .performClick()
+
+        assertThat(removed).containsExactly(french)
     }
 
     private fun flashedAt(level: BlocLevel.Grade) = Bloc(
