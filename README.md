@@ -45,7 +45,8 @@ séance après séance. Tout reste dans ton téléphone, sans réseau.
 - Rejoue la séquence mouvement par mouvement, à la vitesse que tu veux.
 
 **Après la séance**
-- Note la couleur du circuit ou le niveau Climb Up de 1 à 9, ta cotation française ou V, tes essais, ton ressenti et ton statut : projet, en travail, flash, réussi.
+- Dis ce que le bloc valait pour toi : un 5 facile, normal ou dur, et tes statistiques les séparent.
+- Note la couleur du circuit, ou le niveau Climb Up de 1 à 9 avec sa couleur, ta cotation française ou V, tes essais, ton ressenti et ton statut : projet, en travail, flash, réussi.
 - Range le circuit de ta salle dans son ordre, du plus facile au plus dur.
 - Suis ta progression : blocs, réussites, flashs, essais par réussite, évolution par mois, et barres par couleur et par cotation.
 - Sauvegarde tout le carnet dans un fichier, photos comprises, et restaure-le sur un autre téléphone.
